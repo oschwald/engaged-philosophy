@@ -12,6 +12,7 @@ import {
 	isTestAuthBuild,
 	testAuthDeployConfigGuard,
 } from "./scripts/test-auth-build.mjs";
+import { emdashAdminFont } from "./src/lib/emdash-admin-font.ts";
 import {
 	CLOUDFLARE_ACCESS_TEAM_DOMAIN,
 	PUBLIC_SITE_URL,
@@ -76,6 +77,8 @@ export default defineConfig({
 			? { persistState: { path: emdashTypesCheckState } }
 			: {}),
 	}),
+	// Self-hosted so builds do not fetch the admin font from Google Fonts.
+	fonts: [emdashAdminFont],
 	cache: {
 		provider: {
 			name: "cloudflare",
@@ -110,6 +113,8 @@ export default defineConfig({
 		emdash({
 			admin: { locales: ["en"] },
 			siteUrl: PUBLIC_SITE_URL,
+			// The admin font comes from `fonts` above instead.
+			fonts: false,
 			database: d1({ binding: "DB", session: "disabled" }),
 			objectCache: kvCache({
 				binding: "SESSION",
