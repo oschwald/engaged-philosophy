@@ -413,6 +413,14 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
   admin translations are bundled and offered to editors. Add languages to
   this list and rebuild if editors need them. This does not change content
   locales or public site URLs.
+- `astro.config.mjs` sets EmDash's `fonts` to `false` and registers the admin
+  UI's Noto Sans itself from `@fontsource-variable/noto-sans`, using the same
+  subsets and CSS variable as EmDash's default (`src/lib/emdash-admin-font.ts`).
+  With EmDash's default, any build without a warm Astro font cache, such as CI,
+  downloads the font from Google Fonts, so a network failure either failed the
+  build or silently dropped the font.
+  A unit test fails when an EmDash upgrade changes that default's family, CSS
+  variable, subsets, weights, styles or fallbacks; update the module to match.
 - `astro.config.mjs` sets the Vite chunk-size warning limit to 4096 kB. The
   upstream admin application still exceeds it; ordinary public pages do not
   load that bundle. EmDash's plugin-navigation icon fallback dynamically
