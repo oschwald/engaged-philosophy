@@ -91,6 +91,8 @@ Cloudflare constraints.
   production analytics. `src/worker.ts` retains the same check for preview URLs
   outside the zone, then logs selected admin/signed-in request metadata and
   slow observed requests without serializing cookie values.
+  Since EmDash 1.7, production `/_emdash/api` responses omit `Server-Timing`,
+  so those logs record `serverTiming` as null for API requests.
   `public/robots.txt` advertises the same policy; robots directives alone do
   not enforce it. The [Free plan guardrails](cloudflare-free-plan-guardrails.md)
   describe the edge rules and remaining Worker checks.
