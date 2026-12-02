@@ -154,6 +154,22 @@ Backups; archives contain content and media metadata, not media binaries, user
 accounts, or secrets. Backup API calls require an API token with `admin` scope.
 Keep a separate backup of media binaries.
 
+Editorial comment threads live in `_emdash_editorial_threads` and
+`_emdash_editorial_comments`. Neither backup archives nor site transfer
+packages include them, although a backup's migration list still names their
+migration. Only a database-level copy keeps them. D1 Time Travel covers the
+last seven days on Workers Free, but a restore overwrites the whole database
+in place, so it also rolls back newer content and user changes. For a copy
+that outlasts that window, export the two tables with `wrangler d1 export
+--table`. A remote export makes the database unavailable to queries while it
+runs, so run it at a quiet time. A whole-database D1 export fails, or with
+`--compatibility sqlite3_cli_only` cannot be imported back, because the search
+index uses FTS5 virtual tables. The table export creates the tables only if
+missing, so it imports into a migrated database whose editorial tables are
+empty. Threads and comments refer to users and content entries by ID,
+including `<@USER_ID>` mentions in comment bodies, so restore them only into a
+database with the same users and entries.
+
 For a complete move to an empty site, EmDash's `site export` and `site import`
 commands transfer content, revisions, schema, settings, and media files in a
 `.emdash` package. Keep these private exports out of git. Analyze the import
