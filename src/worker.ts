@@ -1,8 +1,5 @@
 import handler from "@astrojs/cloudflare/entrypoints/server";
-import {
-	createScheduledHandler,
-	PluginBridge,
-} from "@emdash-cms/cloudflare/worker";
+import { EmDashWorker, PluginBridge } from "@emdash-cms/cloudflare/worker";
 
 import {
 	getObservedRequestInfo,
@@ -78,9 +75,7 @@ function errorLog(
 	};
 }
 
-const observedHandler: ExportedHandler<Env> = {
-	scheduled: createScheduledHandler(),
-
+const observedHandler: AstroHandler = {
 	async fetch(request, env, ctx) {
 		const securityOptions = {
 			statefulCookieBypassActive:
@@ -151,5 +146,26 @@ const observedHandler: ExportedHandler<Env> = {
 	},
 };
 
+/**
+ * The default entrypoint extends EmDashWorker so it inherits `scheduled()` and
+ * `emdashInvalidateCache()`. EmDash's cron publishes purge Workers Cache by
+ * calling `emdashInvalidateCache()` on the default entrypoint over the
+ * loopback `exports`, so an object-style default export would leave pages
+ * stale after a scheduled publish.
+ *
+ * Only `fetch()` is overridden, to keep the site's request safeguards and
+ * logging. It skips EmDash's co-editing room upgrade because co-editing is off.
+ */
+export default class EngagedPhilosophyWorker extends EmDashWorker {
+	override fetch(request: Request) {
+		// Incoming requests carry Cloudflare's `cf` metadata; the entrypoint's
+		// signature just types them as a plain Request.
+		return observedHandler.fetch(
+			request as Parameters<AstroHandler["fetch"]>[0],
+			this.env as Env,
+			this.ctx,
+		);
+	}
+}
+
 export { PluginBridge };
-export default observedHandler;

@@ -31,3 +31,20 @@ export const cache = {
 		};
 	},
 };
+
+/** Stands in for the loopback the runtime gives `cloudflare:workers`. */
+export const exports: { default?: unknown } = {};
+
+export class WorkerEntrypoint<Env = unknown> {
+	constructor(
+		protected ctx: ExecutionContext,
+		protected env: Env,
+	) {}
+}
+
+export class DurableObject<Env = unknown> {
+	constructor(
+		protected ctx: unknown,
+		protected env: Env,
+	) {}
+}
