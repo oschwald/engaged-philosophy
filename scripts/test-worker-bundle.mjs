@@ -156,8 +156,17 @@ registerHooks({
 const entryModule = await import(
 	pathToFileURL(path.join(OUT_DIR, "entry.mjs")).href
 );
-assert.equal(typeof entryModule.default?.fetch, "function");
-assert.equal(typeof entryModule.default?.scheduled, "function");
+// EmDash's cron purges call emdashInvalidateCache() on the default entrypoint
+// over the loopback, so the default export must be the EmDashWorker class.
+assert.equal(typeof entryModule.default, "function");
+// The site's own fetch() carries its request safeguards and logging; without
+// it the class would fall back to EmDashWorker's stock fetch().
+assert.ok(Object.hasOwn(entryModule.default.prototype, "fetch"));
+assert.equal(typeof entryModule.default.prototype.scheduled, "function");
+assert.equal(
+	typeof entryModule.default.prototype.emdashInvalidateCache,
+	"function",
+);
 assert.equal(typeof entryModule.PluginBridge, "function");
 
 await import(pathToFileURL(await findChunk("wait-until_")).href);

@@ -19,5 +19,12 @@ export default defineConfig({
 		include: ["tests/**/*.test.ts"],
 		environment: "node",
 		globals: false,
+		server: {
+			deps: {
+				// Bundle EmDash's Worker module so its `cloudflare:workers` import
+				// resolves to the test stand-in.
+				inline: ["@emdash-cms/cloudflare"],
+			},
+		},
 	},
 });

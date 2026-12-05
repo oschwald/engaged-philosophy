@@ -74,6 +74,16 @@ Cloudflare constraints.
   locks. The site's save gate does not bypass locks.
   Co-editing remains disabled. Enabling it requires a Durable Object binding,
   room exports, and WebSocket handling in the site's custom Worker entry point.
+- `src/worker.ts` default-exports a subclass of `EmDashWorker` so the
+  five-minute cron purges Workers Cache. The subclass inherits `scheduled()`
+  and `emdashInvalidateCache()`: content that cron publishes, including plugin
+  cron writes, is purged by calling `emdashInvalidateCache()` on the default
+  entrypoint over Cloudflare's loopback `exports`. It overrides only `fetch()`,
+  to keep the site's request safeguards and logging, and leaves out EmDash's
+  co-editing room upgrade. Local Wrangler has no `cache.purge()`, so the
+  provider skips the purge locally and a successful local run logs nothing
+  about it. Only a missing loopback logs an error, and only when the run
+  publishes something, so local runs cannot prove the edge purge.
 - Restoring trashed content creates an unscheduled draft, even if the entry
   was previously published. Editors must publish it again. Unpublishing also
   cancels any pending publication schedule.
@@ -81,6 +91,8 @@ Cloudflare constraints.
   production analytics. `src/worker.ts` retains the same check for preview URLs
   outside the zone, then logs selected admin/signed-in request metadata and
   slow observed requests without serializing cookie values.
+  Since EmDash 1.7, production `/_emdash/api` responses omit `Server-Timing`,
+  so those logs record `serverTiming` as null for API requests.
   `public/robots.txt` advertises the same policy; robots directives alone do
   not enforce it. The [Free plan guardrails](cloudflare-free-plan-guardrails.md)
   describe the edge rules and remaining Worker checks.
@@ -153,6 +165,22 @@ Worker handler. Administrators can enable daily archives under Settings ->
 Backups; archives contain content and media metadata, not media binaries, user
 accounts, or secrets. Backup API calls require an API token with `admin` scope.
 Keep a separate backup of media binaries.
+
+Editorial comment threads live in `_emdash_editorial_threads` and
+`_emdash_editorial_comments`. Neither backup archives nor site transfer
+packages include them, although a backup's migration list still names their
+migration. Only a database-level copy keeps them. D1 Time Travel covers the
+last seven days on Workers Free, but a restore overwrites the whole database
+in place, so it also rolls back newer content and user changes. For a copy
+that outlasts that window, export the two tables with `wrangler d1 export
+--table`. A remote export makes the database unavailable to queries while it
+runs, so run it at a quiet time. A whole-database D1 export fails, or with
+`--compatibility sqlite3_cli_only` cannot be imported back, because the search
+index uses FTS5 virtual tables. The table export creates the tables only if
+missing, so it imports into a migrated database whose editorial tables are
+empty. Threads and comments refer to users and content entries by ID,
+including `<@USER_ID>` mentions in comment bodies, so restore them only into a
+database with the same users and entries.
 
 For a complete move to an empty site, EmDash's `site export` and `site import`
 commands transfer content, revisions, schema, settings, and media files in a
