@@ -60,9 +60,25 @@ describe("EmDash admin font", () => {
 		);
 	});
 
+	test("sizes the fallback from a copy of the upright Latin face", () => {
+		// Astro measures the fallback from the first face. Measured from the
+		// Cyrillic face, Arial got size-adjust 122.9% instead of 106.3%.
+		const [first, ...rest] = emdashAdminFont.options.variants;
+		expect(first.src[0]).toContain("-latin-wght-normal.");
+		expect(first.style).toBe("normal");
+		expect(rest.map((variant) => variant.src[0])).toEqual(
+			["normal", "italic"].flatMap((style) =>
+				ADMIN_FONT_SUBSETS.map(
+					(subset) =>
+						`@fontsource-variable/noto-sans/files/noto-sans-${subset}-wght-${style}.woff2`,
+				),
+			),
+		);
+	});
+
 	test("covers each subset in normal and italic from installed files", () => {
 		const { variants } = emdashAdminFont.options;
-		expect(variants).toHaveLength(ADMIN_FONT_SUBSETS.length * 2);
+		expect(variants).toHaveLength(ADMIN_FONT_SUBSETS.length * 2 + 1);
 		expect(variants.at(-1)?.src[0]).toContain("-latin-wght-italic.");
 		for (const variant of variants) {
 			for (const src of variant.src) {
