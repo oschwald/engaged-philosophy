@@ -103,8 +103,11 @@ The site-owned D1 migrations in `migrations/` supplement EmDash's schema:
 - `idx_ep_posts_recent` matches the published-post filter and date/title/ID
   ordering used by the sidebar and feed. D1 can stop after the requested rows
   instead of sorting the collection and loading related data for discarded rows.
-- `idx_ep_options_name_nocase` supports EmDash's `LIKE 'site:%'` settings lookup.
-  Its collation preserves the existing case-insensitive prefix matching.
+- EmDash's own `idx_options_name_nocase` supports its `LIKE 'site:%'` settings
+  lookup. Its collation preserves the existing case-insensitive prefix matching.
+  EmDash creates it from 1.7.1. The site's `0002` migration also creates it if
+  missing and drops the site's older identical `idx_ep_options_name_nocase`, so
+  settings writes don't update two copies.
 
 These indexes add storage and index writes when their indexed values change.
 They do not change content, query results, or cache invalidation.

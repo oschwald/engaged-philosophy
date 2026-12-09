@@ -28,6 +28,20 @@ function nonEmpty<T>(items: T[]): [T, ...T[]] {
 	return [first, ...rest];
 }
 
+function variant(
+	subset: (typeof ADMIN_FONT_SUBSETS)[number],
+	style: (typeof STYLES)[number],
+) {
+	return {
+		src: nonEmpty([
+			`@fontsource-variable/noto-sans/files/noto-sans-${subset}-wght-${style}.woff2`,
+		]),
+		weight: "100 900",
+		style,
+		unicodeRange: nonEmpty(unicodeRanges[subset].split(",")),
+	};
+}
+
 /**
  * Noto Sans for the EmDash admin UI, served from the
  * `@fontsource-variable/noto-sans` package instead of fetched from Google
@@ -35,6 +49,11 @@ function nonEmpty<T>(items: T[]): [T, ...T[]] {
  * EmDash does not register its own Google-backed font on the same variable.
  * Unlike Google's, local faces carry no subset, so a subset-filtered preload of
  * this variable would match nothing. EmDash's admin route does not preload.
+ *
+ * Astro sizes the system-font fallback from the first face, so a copy of the
+ * upright Latin face goes first, as EmDash's own provider does since 1.7.1.
+ * The other faces keep their order, because where unicode ranges overlap the
+ * browser prefers the face declared last.
  */
 export const emdashAdminFont = {
 	provider,
@@ -42,17 +61,11 @@ export const emdashAdminFont = {
 	cssVariable: "--font-emdash",
 	fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
 	options: {
-		variants: nonEmpty(
-			STYLES.flatMap((style) =>
-				ADMIN_FONT_SUBSETS.map((subset) => ({
-					src: nonEmpty([
-						`@fontsource-variable/noto-sans/files/noto-sans-${subset}-wght-${style}.woff2`,
-					]),
-					weight: "100 900",
-					style,
-					unicodeRange: nonEmpty(unicodeRanges[subset].split(",")),
-				})),
+		variants: [
+			variant("latin", "normal"),
+			...STYLES.flatMap((style) =>
+				ADMIN_FONT_SUBSETS.map((subset) => variant(subset, style)),
 			),
-		),
+		],
 	},
 } satisfies LocalFontFamily;

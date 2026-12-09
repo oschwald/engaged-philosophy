@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
 import {
@@ -120,7 +120,10 @@ describe("public query indexes", () => {
 		expect(after).toEqual(before);
 		expect(after.size).toBe(3);
 		expect(await explain(query)).toContain(
-			"SEARCH options USING INDEX idx_ep_options_name_nocase",
+			"SEARCH options USING INDEX idx_options_name_nocase",
+		);
+		expect(await indexNames("options")).not.toContain(
+			"idx_ep_options_name_nocase",
 		);
 
 		await options.set("site:title", "Updated");
@@ -152,13 +155,23 @@ describe("public query indexes", () => {
 	}
 
 	async function applyIndexes() {
-		const migration = readFileSync(
-			"migrations/0001_public_read_indexes.sql",
-			"utf8",
-		);
-		for (const statement of migration.split(";")) {
-			if (statement.trim()) await db.executeQuery(CompiledQuery.raw(statement));
+		for (const file of readdirSync("migrations").sort()) {
+			const migration = readFileSync(`migrations/${file}`, "utf8");
+			for (const statement of migration.split(";")) {
+				if (statement.trim())
+					await db.executeQuery(CompiledQuery.raw(statement));
+			}
 		}
+	}
+
+	async function indexNames(table: string) {
+		const result = await db.executeQuery<{ name: string }>(
+			CompiledQuery.raw(
+				"SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ?",
+				[table],
+			),
+		);
+		return result.rows.map((row) => row.name);
 	}
 
 	async function explain(query: CompiledQuery) {

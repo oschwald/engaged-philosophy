@@ -447,6 +447,9 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
   With EmDash's default, any build without a warm Astro font cache, such as CI,
   downloads the font from Google Fonts, so a network failure either failed the
   build or silently dropped the font.
+  Astro sizes the system-font fallback from the first face, so the module puts
+  a copy of the upright Latin face first, as EmDash's own provider does. The
+  other faces keep their order.
   A unit test fails when an EmDash upgrade changes that default's family, CSS
   variable, subsets, weights, styles or fallbacks; update the module to match.
 - `astro.config.mjs` sets the Vite chunk-size warning limit to 4096 kB. The
