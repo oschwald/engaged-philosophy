@@ -304,7 +304,15 @@ test.describe("admin content workflows", () => {
 				published.id,
 				{ slug: newSlug },
 			);
-			expect(updated.slug).toBe(newSlug);
+			// EmDash keeps the live slug until the slug change is published.
+			expect(updated.slug).toBe(published.slug);
+			expect((await publicPage.request.get(publicPath)).status()).toBe(200);
+			const republished = await publishContentViaApi(
+				authedRequest,
+				"projects",
+				published.id,
+			);
+			expect(republished.slug).toBe(newSlug);
 
 			const redirectResponse = await publicPage.request.get(publicPath, {
 				maxRedirects: 0,
