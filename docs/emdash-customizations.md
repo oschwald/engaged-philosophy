@@ -111,6 +111,11 @@ Cloudflare constraints.
   still emits `no-store` for every recognized session, Access, preview, and
   edit request. The default retains `Vary: Cookie`, so deployments without the
   zone rule fail safely.
+  EmDash names the production session cookie `__Host-astro-session` and the
+  HTTPS preview cookies `__Host-emdash_preview` and
+  `__Host-emdash_preview_params`, and it also accepts their unprefixed names,
+  so the list includes both spellings. The zone rule must match every name in
+  the list.
 - `wrangler.jsonc` invokes EmDash's scheduler every five minutes. Since EmDash
   1.6, each run also waits up to 70 seconds and publishes entries due in that
   window at their scheduled time; the wait uses no CPU time. Other scheduled

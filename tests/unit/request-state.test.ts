@@ -10,6 +10,9 @@ describe("request state", () => {
 		expect(hasStatefulCookie("CF_Authorization=abc")).toBe(true);
 		expect(hasStatefulCookie("foo=bar; emdash-edit-mode=true")).toBe(true);
 		expect(hasStatefulCookie("foo=bar; astro-session=abc")).toBe(true);
+		expect(hasStatefulCookie("foo=bar; __Host-astro-session=abc")).toBe(true);
+		expect(hasStatefulCookie("__Host-emdash_preview=abc")).toBe(true);
+		expect(hasStatefulCookie("__Host-emdash_preview_params=abc")).toBe(true);
 		expect(hasStatefulCookie("foo=bar; __em_d1_bookmark=abc")).toBe(true);
 		expect(hasStatefulCookie("foo=bar; _ga=abc")).toBe(false);
 	});

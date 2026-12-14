@@ -52,4 +52,23 @@ describe("admin request observability", () => {
 		expect(serialized).not.toContain("jwt-secret");
 		expect(serialized).not.toContain("bookmark-secret");
 	});
+
+	test("recognizes EmDash's __Host- session and preview cookies", () => {
+		const info = getObservedRequestInfo(
+			request(
+				"/about/",
+				"__Host-astro-session=session-secret; __Host-emdash_preview_params=preview-secret",
+			),
+			"req-host-prefix",
+		);
+
+		expect(info).toMatchObject({
+			reasons: [
+				"cookie:__Host-astro-session",
+				"cookie:__Host-emdash_preview_params",
+			],
+			cookieFlags: { astroSession: true, preview: true },
+		});
+		expect(JSON.stringify(info)).not.toContain("secret");
+	});
 });
