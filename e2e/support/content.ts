@@ -129,13 +129,34 @@ export function canonicalAliasForItem(
 	return `/${collection}/${slug}/`;
 }
 
+async function isFirstAdminLogin(page: Page) {
+	return page.evaluate(async () => {
+		const response = await fetch("/_emdash/api/auth/me");
+		if (!response.ok) return false;
+		const body = (await response.json()) as {
+			data?: { isFirstLogin?: boolean };
+		};
+		return body.data?.isFirstLogin === true;
+	});
+}
+
+/**
+ * Dismisses EmDash's first-login Welcome dialog. Call it on an admin page
+ * signed in as the test user, right after opening that page.
+ */
 export async function dismissWelcome(page: Page, timeoutMs = 15_000) {
 	await page
 		.locator("#emdash-boot-loader")
 		.waitFor({ state: "hidden", timeout: timeoutMs });
 
+	// The boot loader goes away before the admin shell has loaded the current
+	// user, and the shell opens the Welcome dialog only after that. Ask the
+	// server whether the dialog is due instead of checking the page once, so
+	// a dialog that opens late is still dismissed.
+	if (!(await isFirstAdminLogin(page))) return;
+
 	const dialog = page.getByRole("dialog", { name: /Welcome to EmDash/ });
-	if (!(await dialog.isVisible())) return;
+	await dialog.waitFor({ state: "visible", timeout: timeoutMs });
 
 	const primary = dialog.getByRole("button", { name: "Get Started" });
 	const close = dialog.getByRole("button", { name: "Close" });
