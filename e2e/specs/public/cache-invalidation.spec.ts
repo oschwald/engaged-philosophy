@@ -183,6 +183,24 @@ test.describe("public page cache", () => {
 			"no-store",
 		);
 
+		for (const cookie of [
+			"__Host-astro-session=e2e-session-probe",
+			"__Host-emdash_preview=e2e-preview-probe",
+			"__Host-emdash_preview_params=e2e-preview-probe",
+		]) {
+			const prefixedResponse = await publicPage.request.get("/", {
+				headers: { Cookie: cookie },
+			});
+			expect(
+				prefixedResponse.headers()["cloudflare-cdn-cache-control"],
+				cookie,
+			).toBe("no-store");
+			expect(
+				prefixedResponse.headers()["content-security-policy"],
+				cookie,
+			).toContain("'unsafe-inline'");
+		}
+
 		const ignoredQueryResponse = await publicPage.request.get("/?unused=1");
 		expect(
 			ignoredQueryResponse.headers()["cloudflare-cdn-cache-control"],

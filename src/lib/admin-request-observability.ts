@@ -46,7 +46,9 @@ export function getObservedRequestInfo(
 		queryKeys: getQueryKeys(url),
 		reasons,
 		cookieFlags: {
-			astroSession: cookieNames.has("astro-session"),
+			astroSession:
+				cookieNames.has("astro-session") ||
+				cookieNames.has("__Host-astro-session"),
 			cloudflareAccess:
 				cookieNames.has("CF_Authorization") ||
 				cookieNames.has("CF_AppSession") ||
@@ -55,7 +57,9 @@ export function getObservedRequestInfo(
 			d1Bookmark: cookieNames.has("__em_d1_bookmark"),
 			preview:
 				cookieNames.has("emdash_preview") ||
-				cookieNames.has("emdash_preview_params"),
+				cookieNames.has("emdash_preview_params") ||
+				cookieNames.has("__Host-emdash_preview") ||
+				cookieNames.has("__Host-emdash_preview_params"),
 		},
 	};
 }

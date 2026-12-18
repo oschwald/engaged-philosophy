@@ -60,7 +60,9 @@ The zone rules for `engagedphilosophy.com` must preserve these invariants:
 Install the stateful-cookie bypass Cache Rule before deploying code that omits
 `Vary: Cookie`. Set `CACHE_STATEFUL_COOKIE_BYPASS_ACTIVE` to `"true"` only
 after validating that rule. The default retains cookie variance, so preview,
-local, and incompletely configured production deployments fail safely.
+local, and incompletely configured production deployments fail safely. When
+`STATEFUL_COOKIE_NAMES` in `src/lib/request-state.ts` gains a name, add it to
+the zone rule before deploying that change.
 
 ### Edge rejection and Worker fallbacks
 

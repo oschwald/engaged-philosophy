@@ -5,6 +5,7 @@ import {
 	deleteContentViaApi,
 	expectPublicContent,
 	getPreviewUrlViaApi,
+	publishContentViaApi,
 	uniqueTitle,
 	updateContentViaApi,
 } from "../../support/content";
@@ -83,6 +84,8 @@ test("normalizes offset publication dates and preserves canonical links and redi
 		await updateContentViaApi(authedRequest, "posts", published.id, {
 			slug: newSlug,
 		});
+		// EmDash keeps the live slug until the slug change is published.
+		await publishContentViaApi(authedRequest, "posts", published.id);
 		const redirect = await publicPage.request.get(publicPath, {
 			maxRedirects: 0,
 		});
