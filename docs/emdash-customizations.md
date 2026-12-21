@@ -473,8 +473,8 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
 - Miniflare pins patched Sharp and Undici, and YAML Language Server pins
   patched YAML. PostCSS requires patched Nano ID. These packages need no local
   security overrides. Keep their transitive dependencies updated in the lockfile.
-  Do not globally override Undici: Astro's font loader requires Undici 8 while
-  Miniflare requires Undici 7.
+  Do not globally override Undici: Miniflare and Wrangler pin an exact Undici 8
+  version, while Astro's font loader accepts any Undici 8 release.
 - Media uploads retain EmDash's safer default allowlist, which accepts AVIF and
   other raster image formats but not SVG. Site-owned SVG icons remain versioned
   static assets.
