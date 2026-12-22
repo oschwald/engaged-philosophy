@@ -1,5 +1,6 @@
 import {
 	createAndPublishContentViaApi,
+	deleteContentViaApi,
 	uniqueTitle,
 } from "../../support/content";
 import { expect, test } from "../../fixtures/worker";
@@ -64,5 +65,39 @@ test.describe("public search", () => {
 		).toHaveAttribute("href", publicPath);
 		// Search results render on "/" but must not mark Home as current.
 		await expect(publicPage.locator("#access [aria-current]")).toHaveCount(0);
+	});
+
+	test("shows the current page while moving between result pages", async ({
+		authedRequest,
+		publicPage,
+	}, testInfo) => {
+		const searchTerm = `paged${testInfo.workerIndex}x${Date.now()}`;
+		const ids: string[] = [];
+
+		try {
+			// One more than a page of results.
+			for (let index = 0; index < 11; index += 1) {
+				const { created } = await createAndPublishContentViaApi(
+					authedRequest,
+					"posts",
+					{ title: `${searchTerm} ${index}`, content: "Paged result." },
+				);
+				ids.push(created.id);
+			}
+
+			await publicPage.goto(`/?s=${searchTerm}`);
+			const pager = publicPage.getByRole("navigation", {
+				name: "Page navigation",
+			});
+			await expect(pager.locator('[aria-current="page"]')).toHaveText("1");
+			await pager.getByRole("link", { name: "Next" }).click();
+			await expect(pager.locator('[aria-current="page"]')).toHaveText("2");
+			await pager.getByRole("link", { name: "Previous" }).click();
+			await expect(pager.locator('[aria-current="page"]')).toHaveText("1");
+		} finally {
+			for (const id of ids) {
+				await deleteContentViaApi(authedRequest, "posts", id);
+			}
+		}
 	});
 });

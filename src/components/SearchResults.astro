@@ -76,6 +76,7 @@ const nextHref =
 						<Pagination
 							currentPage={page}
 							hasMore={Boolean(nextHref)}
+							showCurrentPage
 							pageHref={(pageNumber) =>
 								pageNumber < page ? previousHref : nextHref
 							}
