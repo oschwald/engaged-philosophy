@@ -34,12 +34,11 @@ type NormalizedEntryData<T> = Omit<T, "featured_image"> & {
 	featured_image?: MediaField;
 	path?: string;
 };
-type RawMediaField = Omit<MediaField, "darkVariant"> & {
+type RawMediaField = MediaField & {
 	provider?: string;
 	meta?: {
 		storageKey?: string;
 	};
-	darkVariant?: RawMediaField | null;
 };
 
 const COLLECTION_PAGE_SIZE = 1000;
@@ -52,12 +51,6 @@ function normalizeMediaField(
 	return {
 		src: getPublicMediaStorageUrl(media.meta.storageKey),
 		alt: media.alt,
-		caption: media.caption,
-		filename: media.filename,
-		mimeType: media.mimeType,
-		blurhash: media.blurhash,
-		dominantColor: media.dominantColor,
-		darkVariant: normalizeMediaField(media.darkVariant),
 	};
 }
 
