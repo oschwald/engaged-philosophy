@@ -16,6 +16,19 @@ test("links skip navigation only to targets present on every page", async ({
 	await expect(publicPage.locator("#content")).toHaveCount(1);
 });
 
+test("advertises the feed and shows the current year in the footer", async ({
+	publicPage,
+}) => {
+	await publicPage.goto("/");
+
+	await expect(
+		publicPage.locator('link[rel="alternate"][type="application/rss+xml"]'),
+	).toHaveAttribute("href", "/feed/");
+	await expect(publicPage.locator("#page-footer")).toContainText(
+		`\u00a9 ${new Date().getFullYear()} Engaged Philosophy, all rights reserved.`,
+	);
+});
+
 test("uses Bootstrap data APIs for public theme interactions", async ({
 	authedRequest,
 	publicPage,
