@@ -187,7 +187,7 @@ describe("Worker request safeguards", () => {
 			}),
 		);
 		const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-		const env = { CACHE_STATEFUL_COOKIE_BYPASS_ACTIVE: "false" };
+		const env = { EXAMPLE: "value" };
 		const { ctx } = createContext();
 		const worker = new EngagedPhilosophyWorker(ctx, env as never);
 

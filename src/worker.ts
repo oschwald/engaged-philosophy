@@ -77,13 +77,9 @@ function errorLog(
 
 const observedHandler: AstroHandler = {
 	async fetch(request, env, ctx) {
-		const securityOptions = {
-			statefulCookieBypassActive:
-				env.CACHE_STATEFUL_COOKIE_BYPASS_ACTIVE === "true",
-		};
 		const policy = applyPublicRequestPolicy(request);
 		if (policy.response) {
-			return applySecurityHeaders(request, policy.response, securityOptions);
+			return applySecurityHeaders(request, policy.response);
 		}
 		// Cloning a Request with a new URL preserves Cloudflare's incoming `cf`
 		// metadata even though the platform's constructor typing widens it.
@@ -94,7 +90,6 @@ const observedHandler: AstroHandler = {
 			return applySecurityHeaders(
 				routedRequest,
 				createBlockedCrawlerResponse(routedRequest, blockedCrawler),
-				securityOptions,
 			);
 		}
 
@@ -104,7 +99,7 @@ const observedHandler: AstroHandler = {
 				routedRequest,
 				await astroHandler.fetch(routedRequest, env, ctx),
 			);
-			return applySecurityHeaders(routedRequest, response, securityOptions);
+			return applySecurityHeaders(routedRequest, response);
 		}
 
 		const startedAt = performance.now();
@@ -131,11 +126,7 @@ const observedHandler: AstroHandler = {
 			completed = true;
 			console.log(responseLog(info, startedAt, response));
 
-			const observedResponse = applySecurityHeaders(
-				routedRequest,
-				response,
-				securityOptions,
-			);
+			const observedResponse = applySecurityHeaders(routedRequest, response);
 			observedResponse.headers.set("X-EP-Request-ID", info.requestId);
 			return observedResponse;
 		} catch (error) {

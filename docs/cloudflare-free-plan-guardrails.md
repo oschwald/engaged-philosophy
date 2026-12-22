@@ -57,10 +57,8 @@ The zone rules for `engagedphilosophy.com` must preserve these invariants:
   The Free-plan rate-limit expression uses path matching without `url_decode`.
   Credential-probe custom rules and the Worker fallback decode percent escapes.
 
-Install the stateful-cookie bypass Cache Rule before deploying code that omits
-`Vary: Cookie`. Set `CACHE_STATEFUL_COOKIE_BYPASS_ACTIVE` to `"true"` only
-after validating that rule. The default retains cookie variance, so preview,
-local, and incompletely configured production deployments fail safely. When
+The Worker sends `Vary: Cookie` on public HTML, so a cached anonymous page
+never answers a request that carries a stateful cookie. When
 `STATEFUL_COOKIE_NAMES` in `src/lib/request-state.ts` gains a name, add it to
 the zone rule before deploying that change.
 
