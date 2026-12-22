@@ -103,16 +103,18 @@ const observedHandler: AstroHandler = {
 		}
 
 		const startedAt = performance.now();
-		let completed = false;
-
+		let finishObserving = () => {};
+		// waitUntil keeps the warning alive if the client disconnects first.
 		ctx.waitUntil(
 			new Promise<void>((resolve) => {
-				setTimeout(() => {
-					if (!completed) {
-						console.warn(requestLog("ep.request.slow", info, startedAt));
-					}
+				const slowTimer = setTimeout(() => {
+					console.warn(requestLog("ep.request.slow", info, startedAt));
 					resolve();
 				}, OBSERVED_REQUEST_SLOW_MS);
+				finishObserving = () => {
+					clearTimeout(slowTimer);
+					resolve();
+				};
 			}),
 		);
 
@@ -123,16 +125,16 @@ const observedHandler: AstroHandler = {
 				routedRequest,
 				await astroHandler.fetch(routedRequest, env, ctx),
 			);
-			completed = true;
 			console.log(responseLog(info, startedAt, response));
 
 			const observedResponse = applySecurityHeaders(routedRequest, response);
 			observedResponse.headers.set("X-EP-Request-ID", info.requestId);
 			return observedResponse;
 		} catch (error) {
-			completed = true;
 			console.error(errorLog(info, startedAt, error));
 			throw error;
+		} finally {
+			finishObserving();
 		}
 	},
 };
