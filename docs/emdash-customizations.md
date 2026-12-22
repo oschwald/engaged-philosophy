@@ -465,7 +465,7 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
   upstream import change; splitting it into chunks alone does not remove the
   unused icons.
   [Upstream icon resolver](https://github.com/emdash-cms/emdash/blob/emdash%400.37.0/packages/admin/src/components/admin-navigation-icons.ts)
-- TypeScript remains at 6.0.3 because typescript-eslint 8.72 requires a version
+- TypeScript remains at 6.0.3 because typescript-eslint 8.74 requires a version
   below 6.1, and `@astrojs/check` 0.9.12 supports TypeScript 5 and 6. The current
   TypeScript 7 release is outside both peer ranges.
 - `@astrojs/react` 7 uses Oxc for JSX and Fast Refresh. The site uses plain
@@ -473,8 +473,8 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
 - Miniflare pins patched Sharp and Undici, and YAML Language Server pins
   patched YAML. PostCSS requires patched Nano ID. These packages need no local
   security overrides. Keep their transitive dependencies updated in the lockfile.
-  Do not globally override Undici: Astro's font loader requires Undici 8 while
-  Miniflare requires Undici 7.
+  Do not globally override Undici: Miniflare and Wrangler pin an exact Undici 8
+  version, while Astro's font loader accepts any Undici 8 release.
 - Media uploads retain EmDash's safer default allowlist, which accepts AVIF and
   other raster image formats but not SVG. Site-owned SVG icons remain versioned
   static assets.
