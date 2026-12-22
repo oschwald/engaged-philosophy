@@ -105,12 +105,9 @@ Cloudflare constraints.
   `s`, `cursor`, and `before`; preview, edit, and `/_emdash` requests retain
   their complete request state.
 - Production caching relies on a zone Cache Rule that bypasses the shared cache
-  for the stateful cookie names in `src/lib/request-state.ts`. Public HTML on
-  the apex and `www` stops varying on arbitrary cookies only when
-  `CACHE_STATEFUL_COOKIE_BYPASS_ACTIVE` is `"true"`, while the application
-  still emits `no-store` for every recognized session, Access, preview, and
-  edit request. The default retains `Vary: Cookie`, so deployments without the
-  zone rule fail safely.
+  for the stateful cookie names in `src/lib/request-state.ts`. Public HTML also
+  varies on `Cookie`, and the application emits `no-store` for every recognized
+  session, Access, preview, and edit request.
   EmDash names the production session cookie `__Host-astro-session` and the
   HTTPS preview cookies `__Host-emdash_preview` and
   `__Host-emdash_preview_params`, and it also accepts their unprefixed names,

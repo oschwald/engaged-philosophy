@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import SearchIcon from "./SearchIcon.astro";
+import SearchForm from "./SearchForm.astro";
 ---
 
 <Base title="Not Found" bodyClass="error404 not-found">
@@ -16,27 +16,7 @@ import SearchIcon from "./SearchIcon.astro";
 						menu above.
 					</p>
 
-					<form method="get" id="searchform" class="d-flex" action="/">
-						<label for="not-found-search" class="visually-hidden">
-							Search
-						</label>
-						<input
-							id="not-found-search"
-							class="form-control"
-							type="search"
-							name="s"
-							placeholder="Search"
-						/>
-						<button
-							class="btn btn-outline-secondary ms-1"
-							name="submit"
-							id="searchsubmit"
-							type="submit"
-							aria-label="Submit search"
-						>
-							<SearchIcon />
-						</button>
-					</form>
+					<SearchForm inputId="not-found-search" />
 				</div>
 			</article>
 		</div>

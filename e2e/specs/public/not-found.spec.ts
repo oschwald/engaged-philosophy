@@ -58,6 +58,22 @@ test.describe("public not-found responses", () => {
 		});
 	}
 
+	test("searches from the not-found page without a redirect", async ({
+		publicPage,
+	}) => {
+		await publicPage.goto("/e2e-missing-page/");
+		const search = publicPage.locator("#not-found-search");
+		await search.fill("ethics");
+		const [request] = await Promise.all([
+			publicPage.waitForRequest((candidate) => candidate.isNavigationRequest()),
+			search.press("Enter"),
+		]);
+		await publicPage.waitForLoadState();
+
+		expect(new URL(request.url()).search).toBe("?s=ethics");
+		expect(publicPage.url()).toBe(request.url());
+	});
+
 	test("rejects credential probes before rendering or querying EmDash", async ({
 		publicPage,
 	}) => {

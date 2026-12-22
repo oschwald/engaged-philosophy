@@ -9,12 +9,6 @@ export type { RichTextValue } from "./rich-text-types";
 export interface MediaField {
 	src?: string;
 	alt?: string;
-	caption?: string;
-	filename?: string;
-	mimeType?: string;
-	blurhash?: string;
-	dominantColor?: string;
-	darkVariant?: MediaField;
 }
 
 export type SiteCollection = "pages" | "posts" | "projects";

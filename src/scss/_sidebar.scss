@@ -61,14 +61,6 @@
 	margin-bottom: 0;
 }
 
-.widget .card-header h3.widget-title {
-	color: $orange;
-	font-size: 1rem;
-	font-weight: 600;
-	margin-bottom: 0;
-	text-transform: none;
-}
-
 .widget h2.widget-title {
 	color: $orange;
 	font-size: 1rem;
@@ -87,15 +79,6 @@
 	padding: 1.5rem !important;
 	background-color: #e9ecef !important;
 	border-bottom: 1px solid #dee2e6 !important;
-}
-
-.widget .card-body {
-	padding: 1.5rem;
-	background-color: #f8f9fa;
-}
-
-.widget .wp-caption {
-	display: inline-block;
 }
 
 // Widget lists
@@ -130,21 +113,8 @@
 	line-height: 1.4;
 }
 
-// Specific widget types - more specific selectors come after general ones
-.widget_archive ul li,
-.widget_categories ul li {
-	display: flex;
-	justify-content: space-between;
-}
-
-// Last child selector comes after specific widget selectors
 .widget ul li:last-child {
 	border-bottom: none;
-}
-
-// Search functionality
-.search-form {
-	margin: 0;
 }
 
 // Secondary sidebar specific

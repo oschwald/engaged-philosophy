@@ -1,7 +1,8 @@
 ---
 import EntrySummary from "./content/EntrySummary.astro";
+import Pagination from "./content/Pagination.astro";
 import ThemeSidebar from "./ThemeSidebar.astro";
-import SearchIcon from "./SearchIcon.astro";
+import SearchForm from "./SearchForm.astro";
 import { contentHref } from "../lib/content-paths";
 import {
 	searchCursorHistoryForNextPage,
@@ -72,35 +73,14 @@ const nextHref =
 							/>
 						))}
 
-						{(previousHref || nextHref) && (
-							<nav aria-label="Search result pages">
-								<ul class="pagination justify-content-center">
-									<li class:list={["page-item", !previousHref && "disabled"]}>
-										{previousHref ? (
-											<a class="page-link" href={previousHref}>
-												Previous &laquo;
-											</a>
-										) : (
-											<span class="page-link">Previous &laquo;</span>
-										)}
-									</li>
-									<li class="page-item active">
-										<span aria-current="page" class="page-link">
-											{page}
-										</span>
-									</li>
-									<li class:list={["page-item", !nextHref && "disabled"]}>
-										{nextHref ? (
-											<a class="page-link" href={nextHref}>
-												Next &raquo;
-											</a>
-										) : (
-											<span class="page-link">Next &raquo;</span>
-										)}
-									</li>
-								</ul>
-							</nav>
-						)}
+						<Pagination
+							currentPage={page}
+							hasMore={Boolean(nextHref)}
+							showCurrentPage
+							pageHref={(pageNumber) =>
+								pageNumber < page ? previousHref : nextHref
+							}
+						/>
 					</>
 				) : (
 					<article class="post no-results not-found">
@@ -113,30 +93,7 @@ const nextHref =
 								Sorry, but nothing matched your search criteria. Please try
 								again with some different keywords.
 							</p>
-							<form method="get" id="searchform" class="d-flex" action="/">
-								<label for="search-results-query" class="visually-hidden">
-									Search
-								</label>
-								<div class="input-group">
-									<input
-										id="search-results-query"
-										class="form-control"
-										type="search"
-										name="s"
-										value={query}
-										placeholder="Search"
-									/>
-									<button
-										class="btn btn-primary"
-										name="submit"
-										id="searchsubmit"
-										type="submit"
-										aria-label="Submit search"
-									>
-										<SearchIcon />
-									</button>
-								</div>
-							</form>
+							<SearchForm inputId="search-results-query" value={query} />
 						</div>
 					</article>
 				)}

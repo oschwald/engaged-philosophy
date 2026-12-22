@@ -4,6 +4,7 @@ interface Props {
 	hasMore?: boolean;
 	pageHref: (pageNumber: number) => string;
 	nextLinkClass?: string;
+	showCurrentPage?: boolean;
 }
 
 const {
@@ -11,6 +12,7 @@ const {
 	hasMore = false,
 	pageHref,
 	nextLinkClass = "",
+	showCurrentPage = false,
 } = Astro.props;
 
 const showPagination = currentPage > 1 || hasMore;
@@ -28,6 +30,13 @@ const showPagination = currentPage > 1 || hasMore;
 					</a>
 				)}
 			</li>
+			{showCurrentPage && (
+				<li class="page-item active">
+					<span aria-current="page" class="page-link">
+						{currentPage}
+					</span>
+				</li>
+			)}
 			<li class:list={["page-item", !hasMore && "disabled"]}>
 				{!hasMore ? (
 					<span class="page-link">Next &raquo;</span>

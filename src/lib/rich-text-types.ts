@@ -41,8 +41,4 @@ export interface RichTextEmbedNode extends PortableTextBlock {
 	title?: string;
 }
 
-export interface RichTextPageListNode extends PortableTextBlock {
-	_type: "legacyPageList";
-}
-
 export type RichTextValue = PortableTextBlock[];

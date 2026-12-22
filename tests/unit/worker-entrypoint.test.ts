@@ -187,7 +187,7 @@ describe("Worker request safeguards", () => {
 			}),
 		);
 		const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-		const env = { CACHE_STATEFUL_COOKIE_BYPASS_ACTIVE: "false" };
+		const env = { EXAMPLE: "value" };
 		const { ctx } = createContext();
 		const worker = new EngagedPhilosophyWorker(ctx, env as never);
 
@@ -221,7 +221,8 @@ describe("Worker request safeguards", () => {
 		const response = await worker.fetch(
 			new Request("https://www.engagedphilosophy.com/_emdash/admin"),
 		);
-		vi.runAllTimers();
+		// The request must not stay open until the slow-request timer.
+		expect(vi.getTimerCount()).toBe(0);
 		await settled();
 
 		const requestId = response.headers.get("x-ep-request-id");
@@ -235,6 +236,30 @@ describe("Worker request safeguards", () => {
 				serverTiming: "db;dur=3",
 			}),
 		]);
+	});
+
+	test("warns about a slow admin request before it completes", async () => {
+		let respond = (_response: Response) => {};
+		mocks.astroFetch.mockReturnValue(
+			new Promise<Response>((resolve) => {
+				respond = resolve;
+			}),
+		);
+		vi.spyOn(console, "log").mockImplementation(() => {});
+		const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const { worker, settled } = createWorker();
+		vi.useFakeTimers();
+
+		const pending = worker.fetch(
+			new Request("https://www.engagedphilosophy.com/_emdash/admin"),
+		);
+		vi.runAllTimers();
+		expect(consoleWarn).toHaveBeenCalledWith(
+			expect.objectContaining({ event: "ep.request.slow" }),
+		);
+		respond(new Response("ok"));
+		await pending;
+		await settled();
 	});
 
 	test("logs and rethrows render errors on observed requests", async () => {

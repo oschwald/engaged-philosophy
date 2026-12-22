@@ -19,8 +19,6 @@ preserves its ID and URL but overwrites its bytes without history. See
 
 The full EmDash admin editor provides these blocks in the slash menu:
 
-- **Legacy video**, in **Media**, preserves imported playlist video URLs,
-  titles, MIME types, and intrinsic width and height.
 - **Legacy embed**, in **Media**, preserves imported embeds such as Animoto.
   Its fields include the source URL, embed URL, provider, and title.
 - **Legacy page list**, in **Content**, renders the dynamic page list and has
