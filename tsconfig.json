@@ -9,7 +9,8 @@
 		"src/**/*.ts",
 		"src/**/*.mts",
 		"src/**/*.tsx",
-		"astro.config.mjs"
+		"astro.config.mjs",
+		"cloudflare.config.ts"
 	],
 	"exclude": [
 		"build",

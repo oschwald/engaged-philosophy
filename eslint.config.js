@@ -9,6 +9,7 @@ export default [
 			"dist/**",
 			"dist-e2e/**",
 			".astro/**",
+			".cloudflare/**",
 			".wrangler/**",
 			"node_modules/**",
 			"src/node_modules/**",

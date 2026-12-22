@@ -1,21 +1,18 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { rm } from "node:fs/promises";
+import { cp, rm } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 
-import { assertNoTestAuthEnv } from "./test-auth-build.mjs";
+import { assertNoTestAuthEnv, buildOutputDir } from "./test-auth-build.mjs";
 import { hasWorkerErrors } from "./worker-errors.mjs";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname);
-const DIST_WRANGLER_CONFIG = path.join(ROOT, "dist", "server", "wrangler.json");
-const PERSIST_DIR = path.join(ROOT, ".wrangler", "worker-runtime-smoke-state");
+const SERVE_DIR = path.join(ROOT, ".cloudflare", "runtime-smoke");
 const REQUEST_TIMEOUT_MS = 1000;
 const STARTUP_TIMEOUT_MS = 30_000;
 
-// With test-auth variables set, pnpm run build writes to dist-e2e/ and leaves
-// an older build in dist/, so this check would test that.
 assertNoTestAuthEnv();
 
 function sleep(ms) {
@@ -62,7 +59,7 @@ async function waitForWorker(port, child, getOutput) {
 
 	while (Date.now() - startedAt < STARTUP_TIMEOUT_MS) {
 		if (child.exitCode !== null) {
-			throw new Error(`wrangler dev exited early\n${getOutput()}`);
+			throw new Error(`The preview server exited early\n${getOutput()}`);
 		}
 
 		try {
@@ -73,7 +70,7 @@ async function waitForWorker(port, child, getOutput) {
 		}
 	}
 
-	throw new Error(`Timed out waiting for wrangler dev\n${getOutput()}`);
+	throw new Error(`Timed out waiting for the preview server\n${getOutput()}`);
 }
 
 function assertNoRuntimeErrors(output) {
@@ -107,34 +104,20 @@ async function stopProcess(child) {
 	]);
 }
 
-if (!existsSync(DIST_WRANGLER_CONFIG)) {
+if (!existsSync(buildOutputDir(ROOT))) {
 	throw new Error("Run pnpm run build before pnpm run test:worker-runtime.");
 }
 
-await rm(PERSIST_DIR, { recursive: true, force: true });
+// Serve a copy, so local state from this check stays out of .cloudflare/state.
+await rm(SERVE_DIR, { recursive: true, force: true });
+await cp(buildOutputDir(ROOT), buildOutputDir(SERVE_DIR), { recursive: true });
 
 const port = await getFreePort();
 let output = "";
 
 const child = spawn(
-	"pnpm",
-	[
-		"exec",
-		"wrangler",
-		"dev",
-		"--config",
-		DIST_WRANGLER_CONFIG,
-		"--ip",
-		"127.0.0.1",
-		"--port",
-		String(port),
-		"--local",
-		"--persist-to",
-		PERSIST_DIR,
-		"--log-level",
-		"error",
-		"--show-interactive-dev-session=false",
-	],
+	process.execPath,
+	["scripts/preview-worker.mjs", SERVE_DIR, String(port)],
 	{
 		cwd: ROOT,
 		detached: true,

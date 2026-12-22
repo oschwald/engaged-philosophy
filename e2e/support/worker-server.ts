@@ -6,30 +6,25 @@ import {
 	type ChildProcess,
 } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
-import { rm, writeFile } from "node:fs/promises";
+import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 import {
-	deployConfigPath,
-	isInTestAuthOutput,
-	readDeployTargets,
+	buildOutputDir,
 	TEST_AUTH_HEADER,
 	TEST_AUTH_OUT_DIR,
+	workerOutputDir,
 } from "../../scripts/test-auth-build.mjs";
 import { hasWorkerErrors } from "../../scripts/worker-errors.mjs";
 
 export { TEST_AUTH_HEADER };
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const TEST_AUTH_WRANGLER_CONFIG = path.join(
-	ROOT,
-	TEST_AUTH_OUT_DIR,
-	"server",
-	"wrangler.json",
-);
+const TEST_AUTH_ROOT = path.join(ROOT, TEST_AUTH_OUT_DIR);
+const TEST_AUTH_OUTPUT = buildOutputDir(TEST_AUTH_ROOT);
 const STARTUP_TIMEOUT_MS = 30_000;
 const REQUEST_TIMEOUT_MS = 15_000;
 const SETUP_RETRY_COUNT = 3;
@@ -129,7 +124,7 @@ async function waitForWorker(
 
 	while (Date.now() - startedAt < STARTUP_TIMEOUT_MS) {
 		if (child.exitCode !== null) {
-			throw new Error(`wrangler dev exited early\n${getOutput()}`);
+			throw new Error(`the preview server exited early\n${getOutput()}`);
 		}
 
 		try {
@@ -152,7 +147,7 @@ async function waitForWorker(
 		}
 	}
 
-	throw new Error(`Timed out waiting for wrangler dev\n${getOutput()}`);
+	throw new Error(`Timed out waiting for the preview server\n${getOutput()}`);
 }
 
 async function stopProcess(child: ChildProcess) {
@@ -194,18 +189,17 @@ export function buildWorkerForE2E() {
 		throw new Error(`Test-auth Worker build failed\n${output}`);
 	}
 
-	if (!existsSync(TEST_AUTH_WRANGLER_CONFIG)) {
+	if (!existsSync(TEST_AUTH_OUTPUT)) {
 		throw new Error(
-			`Expected test-auth build to create ${path.relative(ROOT, TEST_AUTH_WRANGLER_CONFIG)}.`,
+			`Expected test-auth build to create ${path.relative(ROOT, TEST_AUTH_OUTPUT)}.`,
 		);
 	}
 
-	const deployTargets = readDeployTargets(ROOT);
-	if (deployTargets.some((target) => isInTestAuthOutput(ROOT, target))) {
-		// Remove it, so a bare `wrangler deploy` cannot publish that build.
-		rmSync(deployConfigPath(ROOT), { force: true });
+	if (existsSync(buildOutputDir(ROOT))) {
+		// Remove it, so `cf deploy --prebuilt` cannot publish that build.
+		rmSync(buildOutputDir(ROOT), { recursive: true, force: true });
 		throw new Error(
-			"Test-auth build left .wrangler/deploy/config.json pointing at its output. It has been removed; run pnpm run build before deploying.",
+			"The test-auth build left output in .cloudflare/output. It has been removed.",
 		);
 	}
 
@@ -218,7 +212,7 @@ function ensureWorkerBuild() {
 		return;
 	}
 
-	if (!existsSync(TEST_AUTH_WRANGLER_CONFIG)) {
+	if (!existsSync(TEST_AUTH_OUTPUT)) {
 		buildWorkerForE2E();
 	}
 }
@@ -306,48 +300,38 @@ export async function startWorkerServer(
 ): Promise<WorkerServer> {
 	ensureWorkerBuild();
 
-	const persistDir = path.join(
-		ROOT,
-		".wrangler",
-		"e2e-state",
-		`worker-${workerIndex}`,
+	// Each server gets its own copy of the build, for its own state and variables.
+	const serverRoot = path.join(TEST_AUTH_ROOT, "servers", `${workerIndex}`);
+	await rm(serverRoot, { recursive: true, force: true });
+	await cp(TEST_AUTH_OUTPUT, buildOutputDir(serverRoot), { recursive: true });
+	const configFile = path.join(
+		workerOutputDir(serverRoot),
+		"worker.config.json",
 	);
-	await rm(persistDir, { recursive: true, force: true });
+	const config = JSON.parse(await readFile(configFile, "utf8"));
+	if (options.preview) {
+		config.env.SITE_PREVIEW = { type: "text", value: "true" };
+	}
+	if (options.queryLog) {
+		config.env.EMDASH_QUERY_LOG = { type: "text", value: "1" };
+	}
+	await writeFile(configFile, JSON.stringify(config));
 
 	const port = await getFreePort();
-	const inspectorPort = await getFreePort();
 	let output = "";
 
 	const child = spawn(
-		"pnpm",
+		process.execPath,
 		[
-			"exec",
-			"wrangler",
-			"dev",
-			"--config",
-			TEST_AUTH_WRANGLER_CONFIG,
-			"--ip",
-			"127.0.0.1",
-			"--port",
+			"scripts/preview-worker.mjs",
+			serverRoot,
 			String(port),
-			"--inspector-port",
-			String(inspectorPort),
-			"--local",
-			...(options.preview ? ["--var", "SITE_PREVIEW:true"] : []),
-			...(options.queryLog ? ["--var", "EMDASH_QUERY_LOG:1"] : []),
-			"--persist-to",
-			persistDir,
-			"--log-level",
-			options.queryLog ? "log" : "error",
-			"--show-interactive-dev-session=false",
+			options.queryLog ? "info" : "error",
 		],
 		{
 			cwd: ROOT,
 			detached: true,
-			env: childProcessEnv({
-				X_LOCAL_EXPLORER: "false",
-				X_LOCAL_OBSERVABILITY: "false",
-			}),
+			env: childProcessEnv(),
 			stdio: ["ignore", "pipe", "pipe"],
 		},
 	);
@@ -363,27 +347,29 @@ export async function startWorkerServer(
 
 	await waitForWorker(port, child, () => output);
 
-	const listObjectCacheKeys = async () => {
+	const cfKv = async (command: string, ...args: string[]) => {
 		const { stdout } = await promisify(execFile)(
 			"pnpm",
 			[
 				"exec",
-				"wrangler",
+				"cf",
 				"kv",
-				"key",
-				"list",
-				"--config",
-				TEST_AUTH_WRANGLER_CONFIG,
-				"--binding",
-				"SESSION",
-				"--prefix",
-				"ep:object-cache:",
+				"keys",
+				command,
+				"--namespace-id",
+				config.env.SESSION.id,
 				"--local",
 				"--persist-to",
-				persistDir,
+				path.join(serverRoot, ".cloudflare", "state"),
+				...args,
 			],
 			{ cwd: ROOT, env: childProcessEnv(), maxBuffer: 4 * 1024 * 1024 },
 		);
+		return stdout;
+	};
+
+	const listObjectCacheKeys = async () => {
+		const stdout = await cfKv("list", "--prefix", "ep:object-cache:");
 		const keys: Array<{ name: string }> = JSON.parse(stdout);
 		return keys.map(({ name }) => name);
 	};
@@ -395,32 +381,8 @@ export async function startWorkerServer(
 		clearObjectCacheKeys: async () => {
 			const keys = await listObjectCacheKeys();
 			if (!keys.length) return;
-			const file = path.join(persistDir, "measurement-cache-keys.json");
-			await writeFile(file, JSON.stringify(keys));
-			try {
-				await promisify(execFile)(
-					"pnpm",
-					[
-						"exec",
-						"wrangler",
-						"kv",
-						"bulk",
-						"delete",
-						file,
-						"--config",
-						TEST_AUTH_WRANGLER_CONFIG,
-						"--binding",
-						"SESSION",
-						"--local",
-						"--persist-to",
-						persistDir,
-						"--force",
-					],
-					{ cwd: ROOT, env: childProcessEnv() },
-				);
-			} finally {
-				await rm(file, { force: true });
-			}
+			await cfKv("bulk-delete", "--force", "--body", JSON.stringify(keys));
+			assert.deepEqual(await listObjectCacheKeys(), []);
 		},
 		getOutput: () => output,
 		assertNoErrors: () => {

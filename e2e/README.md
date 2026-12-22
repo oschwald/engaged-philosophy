@@ -29,6 +29,6 @@ browser fixtures that do not need the Worker in `e2e-static/`.
 
 Playwright global setup builds once with `EMDASH_TEST_AUTH=1` and the
 e2e-only `EMDASH_ALLOW_TEST_AUTH=1` guard. The Worker
-fixture starts `wrangler dev` against that build, applies `.emdash/seed.json`
+fixture serves a copy of that build, applies `.emdash/seed.json`
 without content, and uses the `X-EmDash-Test-Auth` header for authenticated
 admin requests.

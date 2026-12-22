@@ -23,6 +23,7 @@ dist/
 dist-e2e/
 .astro/
 .emdash/migrations.json
+.cloudflare/
 .wrangler/
 coverage/
 playwright-report/

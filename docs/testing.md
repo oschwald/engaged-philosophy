@@ -17,8 +17,8 @@ The project uses four test layers:
   EmDash seed applied.
 - `scripts/test-worker-bundle.mjs` and `scripts/test-worker-runtime.mjs`: build
   artifact checks for Worker deployability and production startup. The bundle
-  check fails if `.wrangler/deploy/config.json` does not name `dist/`, or if the
-  bundle a bare `wrangler deploy` would publish contains the test-auth header.
+  check fails if the output that `cf deploy --prebuilt` would publish contains
+  the test-auth header.
 
 Prefer the smallest layer that exercises the behavior from the user's
 perspective. For example, put WordPress transform edge cases in Vitest, save-gate
@@ -50,7 +50,7 @@ Set `PLAYWRIGHT_BROWSER_PATH` to an explicit executable path when a different
 browser is required. Both suites honor this override. An invalid path fails
 at launch instead of falling back to a system browser.
 
-Wrangler's local runtime exposes route-cache headers but does not currently
+The local Workers runtime exposes route-cache headers but does not currently
 emulate production tag purging or `CF-Cache-Status`. The Worker-backed cache
 tests therefore verify cache policy, tags, stateful/query bypasses, and content
 refresh behavior locally; `pnpm run smoke:live` is the production cache-hit
@@ -60,13 +60,13 @@ check after deployment.
 
 ### Preview flows and isolation
 
-Builds configured with `pnpm exec wrangler versions upload` publish aliased
+Builds configured with `pnpm exec cf workers versions create` publish aliased
 Version URLs. Those URLs share production D1, R2, and KV. Runtime migrations can
 write to production even on read requests. Do not use those URLs for migration
 rehearsals or test writes. Verify the Builds deploy command before choosing a
 preview for testing.
 
-The checked-in native `previews` configuration instead uses these shared staging
+The `isPreview` branch of `cloudflare.config.ts` instead uses these shared staging
 resources, separate from production:
 
 | Binding | Preview resource                                                             |
@@ -80,9 +80,8 @@ runtime migrations in one preview affect the others. For an incompatible schema
 change, prepare another isolated resource set or coordinate a staging refresh.
 There is no automatic production snapshot on branch builds.
 
-Production uses the default Wrangler configuration. Do not pass `--env production`.
-`preview_urls: true` remains enabled. The `previews` block applies to native
-`wrangler preview`, not `versions upload`. See Cloudflare's
+`previewUrls: true` remains enabled. `cf previews deploy` builds with `isPreview`
+set. `cf deploy` and `cf workers versions create` do not. See Cloudflare's
 [configuration rules](https://developers.cloudflare.com/workers/previews/configuration/)
 and [resource isolation](https://developers.cloudflare.com/workers/previews/resources/).
 
@@ -148,26 +147,28 @@ instructions. Abandoning does not undo imported data.
 Resource configuration alone does not activate native previews or populate staging.
 Keep the current Builds commands until this switch is reviewed:
 
-1. Build normally with test-auth flags unset. Inspect `dist/server/wrangler.json`:
-   preview DB/SESSION/MEDIA must point at the table above, `SITE_PREVIEW` must be
-   `true`, and production routes/crons must remain at the top level.
+1. With test-auth flags unset, run `CLOUDFLARE_PREVIEW_BUILD=true pnpm run build`.
+   Inspect `.cloudflare/output/v1/workers/default/worker.config.json`:
+   DB/SESSION/MEDIA must point at the table above and `SITE_PREVIEW` must be
+   `true`. Then run `pnpm run build` again to replace the preview output.
 2. Set `CF_ACCESS_AUDIENCE` separately in Previews Base using
-   `pnpm exec wrangler preview base-config secret put CF_ACCESS_AUDIENCE`.
+   `pnpm dlx wrangler preview base-config secret put CF_ACCESS_AUDIENCE --worker-name engaged-philosophy`.
+   `cf` has no command for Base secrets.
    Leave `CLOUDFLARE_ACCESS_INVITE_ACCOUNT_ID`,
    `CLOUDFLARE_ACCESS_INVITE_EMAIL_LIST_ID`, and
    `CLOUDFLARE_ACCESS_INVITE_EMAIL_LIST_API_TOKEN` absent in previews. This selects
    manual invitation mode without writes to the production Access allow-list.
    Do not copy partial invitation-sync config or the production API token. Base secrets apply only to newly
    created previews, so refresh existing previews deliberately after changes.
-3. Create an isolated native preview with `pnpm exec wrangler preview --name snapshot-setup`.
+3. Create an isolated native preview with `pnpm exec cf previews deploy --preview-name snapshot-setup`.
    Check Access coverage for its returned hostname before exposing private data.
    Create preview users and perform the analyzed snapshot import above.
 4. In Workers & Pages > your Worker > Settings > Builds, select Set up in
    the Set up Worker Previews banner and review the preview bindings and command. Cloudflare's
    [one-time setup](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)
    cannot be undone. Keep the build command `pnpm run build`, set the
-   non-production deploy command to `pnpm exec wrangler preview`, and preserve
-   production deployment as `pnpm exec wrangler deploy`.
+   non-production deploy command to `pnpm exec cf previews deploy`, and preserve
+   production deployment as `pnpm exec cf deploy --prebuilt`.
 5. Trigger one branch build. Verify the returned native preview's bindings,
    authenticated admin access, edit/save/publish, uploaded image bytes, public
    pages, and cache behavior. Confirm production content and sessions did not
@@ -200,6 +201,6 @@ fills can deliberately bypass object-cache writes, so zero key growth is valid.
 These local checks do not measure D1 rows read, KV read/write operations, Worker
 CPU, or production edge hits. Use the [Cloudflare usage review](cloudflare-free-plan-guardrails.md#usage-review) for those.
 
-The measurement resets only `.wrangler/e2e-state/worker-9000`, uses local bindings,
+The measurement resets only `dist-e2e/servers/9000`, uses local bindings,
 and never targets deployed URLs. Its build uses test auth and writes to
-`dist-e2e/`, leaving the deployable build in `dist/` alone.
+`dist-e2e/`. It removes any deployable build from `.cloudflare/output`.

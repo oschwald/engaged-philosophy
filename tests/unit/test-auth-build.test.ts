@@ -1,11 +1,5 @@
-import {
-	mkdir,
-	mkdtemp,
-	readFile,
-	rm,
-	symlink,
-	writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -16,13 +10,10 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
 	assertNoTestAuthEnv,
 	buildOutDir,
-	deployConfigPath,
+	buildOutputDir,
 	findTestAuthMarkers,
 	presentTestAuthEnvVars,
-	readDeployTargets,
-	snapshotDeployConfig,
 	TEST_AUTH_HEADER,
-	testAuthDeployConfigGuard,
 } from "../../scripts/test-auth-build.mjs";
 
 let root: string;
@@ -34,14 +25,6 @@ beforeEach(async () => {
 afterEach(async () => {
 	await rm(root, { recursive: true, force: true });
 });
-
-async function writeRedirect(configPath: string) {
-	const file = deployConfigPath(root);
-	await mkdir(path.dirname(file), { recursive: true });
-	const contents = JSON.stringify({ configPath, auxiliaryWorkers: [] });
-	await writeFile(file, contents);
-	return contents;
-}
 
 describe("test-auth build output", () => {
 	test("writes test-auth builds outside the deployable dist directory", () => {
@@ -78,7 +61,7 @@ describe("test-auth build output", () => {
 			"utf8",
 		);
 		expect(config).toMatch(/outDir:\s*buildOutDir\(\)/);
-		expect(config).toMatch(/useTestAuth \? \[testAuthDeployConfigGuard\(\)\]/);
+		expect(config).toMatch(/useTestAuth \? \[testAuthOutputGuard\(\)\]/);
 
 		const packageJson = readFileSync(
 			new URL("../../package.json", import.meta.url),
@@ -89,302 +72,76 @@ describe("test-auth build output", () => {
 			"node scripts/check-deploy-env.mjs",
 			"pnpm run build",
 			"pnpm run test:worker-bundle",
-			"wrangler deploy --config dist/server/wrangler.json",
+			"cf deploy --prebuilt",
 		]);
-	});
-});
-
-describe("deploy redirect", () => {
-	test("resolves the Worker config a bare wrangler deploy would use", async () => {
-		expect(readDeployTargets(root)).toEqual([]);
-		await writeRedirect("../../dist/server/wrangler.json");
-		expect(readDeployTargets(root)).toEqual([
-			path.join(root, "dist", "server", "wrangler.json"),
-		]);
-	});
-
-	test("restores a redirect to the deployable build", async () => {
-		const original = await writeRedirect("../../dist/server/wrangler.json");
-		const restore = snapshotDeployConfig(root);
-		await writeRedirect("../../dist-e2e/server/wrangler.json");
-
-		restore();
-		restore();
-
-		expect(await readFile(deployConfigPath(root), "utf8")).toBe(original);
-	});
-
-	test("keeps a deployable redirect written during the test-auth build", async () => {
-		const restore = snapshotDeployConfig(root);
-		const deployable = await writeRedirect("../../dist/server/wrangler.json");
-
-		restore();
-
-		expect(await readFile(deployConfigPath(root), "utf8")).toBe(deployable);
-	});
-
-	test("removes the redirect when there was none before", async () => {
-		const restore = snapshotDeployConfig(root);
-		await writeRedirect("../../dist-e2e/server/wrangler.json");
-
-		restore();
-
-		expect(existsSync(deployConfigPath(root))).toBe(false);
-	});
-
-	test("does not restore a redirect that named a test-auth build", async () => {
-		await writeRedirect("../../dist-e2e/server/wrangler.json");
-		const restore = snapshotDeployConfig(root);
-
-		restore();
-
-		expect(existsSync(deployConfigPath(root))).toBe(false);
-	});
-
-	test("does not restore a redirect with a test-auth prerender Worker", async () => {
-		const file = deployConfigPath(root);
-		await mkdir(path.dirname(file), { recursive: true });
-		await writeFile(
-			file,
-			JSON.stringify({
-				configPath: "../../dist/server/wrangler.json",
-				auxiliaryWorkers: [],
-				prerenderWorkerConfigPath: "../../dist-e2e/prerender/wrangler.json",
-			}),
-		);
-		const restore = snapshotDeployConfig(root);
-
-		restore();
-
-		expect(existsSync(file)).toBe(false);
-	});
-
-	test("does not restore a redirect to an old test-auth build in dist", async () => {
-		await mkdir(path.join(root, "dist", "server"), { recursive: true });
-		await writeFile(
-			path.join(root, "dist", "server", "middleware.mjs"),
-			`const header = "${TEST_AUTH_HEADER}";`,
-		);
-		await writeRedirect("../../dist/server/wrangler.json");
-		const restore = snapshotDeployConfig(root);
-
-		restore();
-
-		expect(existsSync(deployConfigPath(root))).toBe(false);
-	});
-
-	test("does not restore an unreadable redirect", async () => {
-		const file = deployConfigPath(root);
-		await mkdir(path.dirname(file), { recursive: true });
-		await writeFile(file, "{");
-		const restore = snapshotDeployConfig(root);
-
-		restore();
-
-		expect(existsSync(file)).toBe(false);
 	});
 });
 
 describe("test-auth build guard", () => {
-	const events = ["exit", "SIGINT", "SIGTERM", "SIGHUP"] as const;
-	type GuardEvent = (typeof events)[number];
-	type Hook = (options?: unknown) => void;
-	// Guards started by a test, so a failing test cannot leave listeners behind.
-	const started: Record<string, Hook>[] = [];
+	const output = () => path.join(buildOutputDir(root), "v1", "entry.mjs");
 
-	afterEach(() => {
-		const errors: unknown[] = [];
-		withExitRecorded(() => {
-			for (const hooks of started.splice(0)) {
-				try {
-					hooks["astro:build:done"]();
-				} catch (error) {
-					errors.push(error);
-				}
-			}
-		});
-		if (errors.length) throw errors[0];
-	});
-
-	// Records process.exit instead of ending the test run, until stopped.
-	function recordExits() {
-		const exit = process.exit;
-		const exits: unknown[] = [];
-		process.exit = ((code?: number) => {
-			exits.push(code);
-		}) as typeof process.exit;
-		return { exits, stop: () => (process.exit = exit) };
+	// Run the guard in a child process, because it ends the process on a signal.
+	function runBuild(end: string) {
+		const guard = new URL("../../scripts/test-auth-build.mjs", import.meta.url)
+			.href;
+		return spawnSync(
+			process.execPath,
+			[
+				"--input-type=module",
+				"--eval",
+				`
+				import { mkdirSync, writeFileSync } from "node:fs";
+				import { dirname } from "node:path";
+				import { testAuthOutputGuard } from ${JSON.stringify(guard)};
+				const { hooks } = testAuthOutputGuard();
+				hooks["astro:config:done"]({ config: { root: new URL(${JSON.stringify(pathToFileURL(`${root}/`).href)}) } });
+				hooks["astro:build:start"]();
+				const output = ${JSON.stringify(output())};
+				mkdirSync(dirname(output), { recursive: true });
+				writeFileSync(output, "test-auth");
+				${end}
+				`,
+			],
+			{ encoding: "utf8", timeout: 10_000 },
+		);
 	}
 
-	function withExitRecorded(fn: () => void) {
-		const recording = recordExits();
-		try {
-			fn();
-		} finally {
-			recording.stop();
-		}
-		return recording.exits;
-	}
+	test("moves a finished build out of the deployable output", () => {
+		const result = runBuild('hooks["astro:build:done"]();');
 
-	function listenerCounts() {
-		return events.map((event) => process.listenerCount(event));
-	}
-
-	function startGuardedBuild() {
-		const before = new Map<GuardEvent, unknown[]>();
-		for (const event of events) before.set(event, process.listeners(event));
-		const countsBefore = listenerCounts();
-
-		const guard = testAuthDeployConfigGuard();
-		const hooks = guard.hooks as unknown as Record<string, Hook>;
-		hooks["astro:config:done"]({
-			config: { root: pathToFileURL(`${root}/`) },
-		});
-		hooks["astro:build:start"]();
-		started.push(hooks);
-
-		function added(event: GuardEvent) {
-			const existing = before.get(event) ?? [];
-			const listeners = process.listeners(event);
-			return listeners.filter((listener) => !existing.includes(listener));
-		}
-
-		return { hooks, added, countsBefore };
-	}
-
-	test("restores the redirect at build:done and removes its listeners", async () => {
-		const original = await writeRedirect("../../dist/server/wrangler.json");
-		const build = startGuardedBuild();
-		for (const event of events) expect(build.added(event)).toHaveLength(1);
-		await writeRedirect("../../dist-e2e/server/wrangler.json");
-
-		build.hooks["astro:build:done"]();
-
-		expect(await readFile(deployConfigPath(root), "utf8")).toBe(original);
-		expect(listenerCounts()).toEqual(build.countsBefore);
+		expect(result.stderr).toBe("");
+		expect(result.status).toBe(0);
+		expect(existsSync(buildOutputDir(root))).toBe(false);
+		expect(
+			readFileSync(
+				path.join(
+					buildOutputDir(path.join(root, "dist-e2e")),
+					"v1",
+					"entry.mjs",
+				),
+				"utf8",
+			),
+		).toBe("test-auth");
 	});
 
-	test("fails the build when the redirect cannot be restored", async () => {
-		await writeRedirect("../../dist/server/wrangler.json");
-		const build = startGuardedBuild();
-		await rm(deployConfigPath(root));
-		await mkdir(deployConfigPath(root));
+	test("deletes the output of a build that fails", () => {
+		const result = runBuild('throw new Error("build failed");');
 
-		expect(() => build.hooks["astro:build:done"]()).toThrow();
-		expect(listenerCounts()).toEqual(build.countsBefore);
+		expect(result.status).toBe(1);
+		expect(existsSync(buildOutputDir(root))).toBe(false);
 	});
 
-	test("restores the redirect when the build exits early", async () => {
-		const original = await writeRedirect("../../dist/server/wrangler.json");
-		const build = startGuardedBuild();
-		const [onExit] = build.added("exit");
-		await writeRedirect("../../dist-e2e/server/wrangler.json");
+	test.each([
+		["SIGINT", 130],
+		["SIGTERM", 143],
+		["SIGHUP", 129],
+	])("deletes the output on %s and ends the build", (signal, status) => {
+		const result = runBuild(
+			`process.kill(process.pid, "${signal}"); setTimeout(() => {}, 9000);`,
+		);
 
-		(onExit as () => void)();
-
-		expect(await readFile(deployConfigPath(root), "utf8")).toBe(original);
-		expect(listenerCounts()).toEqual(build.countsBefore);
-	});
-
-	// Calls the guard's SIGHUP listener with process.kill recorded instead of
-	// sent. Other SIGHUP listeners are detached unless keepOthers is set.
-	function hangUp(onHangup: (signal: string) => void, keepOthers = false) {
-		// Raw listeners keep a once handler's wrapper, so it stays a once handler.
-		const others = keepOthers
-			? []
-			: (process.rawListeners("SIGHUP") as NodeJS.SignalsListener[]).filter(
-					(listener) => listener !== onHangup,
-				);
-		const kill = process.kill;
-		const kills: unknown[][] = [];
-		try {
-			for (const listener of others) process.off("SIGHUP", listener);
-			process.kill = ((...args: unknown[]) => {
-				kills.push(args);
-				return true;
-			}) as typeof process.kill;
-
-			onHangup("SIGHUP");
-		} finally {
-			process.kill = kill;
-			for (const listener of others) process.on("SIGHUP", listener);
-		}
-		return kills;
-	}
-
-	test("restores on SIGHUP and then lets the signal end the build", async () => {
-		const original = await writeRedirect("../../dist/server/wrangler.json");
-		const build = startGuardedBuild();
-		const [onHangup] = build.added("SIGHUP");
-		await writeRedirect("../../dist-e2e/server/wrangler.json");
-
-		const kills = hangUp(onHangup as (signal: string) => void);
-
-		expect(kills).toEqual([[process.pid, "SIGHUP"]]);
-		expect(await readFile(deployConfigPath(root), "utf8")).toBe(original);
-		expect(listenerCounts()).toEqual(build.countsBefore);
-	});
-
-	test("restores and stays armed when another handler owns the signal", async () => {
-		const original = await writeRedirect("../../dist/server/wrangler.json");
-		const other = () => {};
-		process.on("SIGHUP", other);
-		// The guard's grace timer must not end the test run.
-		const recording = recordExits();
-		try {
-			const build = startGuardedBuild();
-			const [onHangup] = build.added("SIGHUP");
-			await writeRedirect("../../dist-e2e/server/wrangler.json");
-
-			expect(hangUp(onHangup as (signal: string) => void, true)).toEqual([]);
-
-			expect(await readFile(deployConfigPath(root), "utf8")).toBe(original);
-			expect(build.added("exit")).toHaveLength(1);
-
-			await writeRedirect("../../dist-e2e/server/wrangler.json");
-			build.hooks["astro:build:done"]();
-
-			// The build ends with the hangup it got, as it would without the guard.
-			expect(recording.exits).toEqual([129]);
-			expect(await readFile(deployConfigPath(root), "utf8")).toBe(original);
-			expect(listenerCounts()).toEqual(build.countsBefore);
-		} finally {
-			recording.stop();
-			process.off("SIGHUP", other);
-		}
-	});
-
-	test("leaves shutdown to a once handler registered before the build", async () => {
-		const original = await writeRedirect("../../dist/server/wrangler.json");
-		let otherCalls = 0;
-		const other = () => {
-			otherCalls += 1;
-		};
-		process.once("SIGHUP", other);
-		const recording = recordExits();
-		try {
-			const build = startGuardedBuild();
-			const [onHangup] = build.added("SIGHUP");
-			await writeRedirect("../../dist-e2e/server/wrangler.json");
-
-			// The guard runs first, before the once wrapper removes itself.
-			const raw = process.rawListeners("SIGHUP") as ((s: string) => void)[];
-			expect(raw[0]).toBe(onHangup);
-			const onceWrapper = raw.find(
-				(listener) => (listener as { listener?: unknown }).listener === other,
-			);
-			const kills = hangUp(onHangup as (signal: string) => void, true);
-			onceWrapper?.("SIGHUP");
-
-			expect(otherCalls).toBe(1);
-			expect(kills).toEqual([]);
-			expect(await readFile(deployConfigPath(root), "utf8")).toBe(original);
-			build.hooks["astro:build:done"]();
-			expect(recording.exits).toEqual([129]);
-		} finally {
-			recording.stop();
-			process.off("SIGHUP", other);
-		}
+		expect(result.status).toBe(status);
+		expect(existsSync(buildOutputDir(root))).toBe(false);
 	});
 });
 
