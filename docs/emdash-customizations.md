@@ -113,7 +113,7 @@ Cloudflare constraints.
   `__Host-emdash_preview_params`, and it also accepts their unprefixed names,
   so the list includes both spellings. The zone rule must match every name in
   the list.
-- `wrangler.jsonc` invokes EmDash's scheduler every five minutes. Since EmDash
+- `cloudflare.config.ts` invokes EmDash's scheduler every five minutes. Since EmDash
   1.6, each run also waits up to 70 seconds and publishes entries due in that
   window at their scheduled time; the wait uses no CPU time. Other scheduled
   publications can still appear up to five minutes after their target time.
@@ -174,7 +174,7 @@ packages include them, although a backup's migration list still names their
 migration. Only a database-level copy keeps them. D1 Time Travel covers the
 last seven days on Workers Free, but a restore overwrites the whole database
 in place, so it also rolls back newer content and user changes. For a copy
-that outlasts that window, export the two tables with `wrangler d1 export
+that outlasts that window, export the two tables with `pnpm dlx wrangler d1 export
 --table`. A remote export makes the database unavailable to queries while it
 runs, so run it at a quiet time. A whole-database D1 export fails, or with
 `--compatibility sqlite3_cli_only` cannot be imported back, because the search
@@ -475,7 +475,7 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
 - Media uploads retain EmDash's safer default allowlist, which accepts AVIF and
   other raster image formats but not SVG. Site-owned SVG icons remain versioned
   static assets.
-- `wrangler.jsonc` enables Workers Cache with per-deployment version isolation
+- `cloudflare.config.ts` enables Workers Cache with per-deployment version isolation
   and enables Cloudflare logs/traces. A deployment starts with a cold route
   cache; stale entries are not reused across Worker versions.
 

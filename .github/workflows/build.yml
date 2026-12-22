@@ -90,11 +90,11 @@ jobs:
           cp -a playwright-report playwright-report-initial || true
           pnpm run test:e2e --last-failed 2>&1 | tee playwright-debug-e2e.log
 
-      # The e2e builds use test auth. The deployable build must still be in
-      # place afterwards, also when the e2e tests fail.
-      - name: Worker bundle check after test-auth builds
+      # The e2e builds use test auth. They must leave nothing that
+      # `cf deploy --prebuilt` could publish, also when the e2e tests fail.
+      - name: Check that no test-auth output is deployable
         if: ${{ !cancelled() && steps.worker-browser-tests.outcome != 'skipped' }}
-        run: pnpm run test:worker-bundle
+        run: test ! -e .cloudflare/output
 
       - name: Upload Playwright failure artifacts
         if: failure()

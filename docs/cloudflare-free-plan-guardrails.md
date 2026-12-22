@@ -113,27 +113,27 @@ These indexes add storage and index writes when their indexed values change.
 They do not change content, query results, or cache invalidation.
 
 Worker deployments do not apply these migrations. Initialize EmDash and the
-site's content types before applying them to a fresh database. Wrangler records
+site's content types before applying them to a fresh database. `cf` records
 them in `d1_migrations`, separately from EmDash's core migrations.
 
 From the repository root, authenticate to the account containing the site's
 databases. Apply pending migrations to the initialized staging database first:
 
 ```sh
-pnpm exec wrangler d1 migrations apply engaged-philosophy-preview --remote --config wrangler.migrations-preview.jsonc
+pnpm exec cf d1 migrations apply 0d0c311a-1b53-47d0-a7f7-adcc04918479
 ```
 
-The migration config exposes staging under top-level `d1_databases`, as required
-by Wrangler's migration command. Keep its database name and ID aligned with
-`previews.d1_databases` in `wrangler.jsonc`.
+This command changes the remote database unless you pass `--local`. It takes a
+database ID, not a name. The IDs are in `cloudflare.config.ts`, where the
+`isPreview` branch holds the staging one.
 
 After checking staging, apply the same migrations to production:
 
 ```sh
-pnpm exec wrangler d1 migrations apply engaged-philosophy --remote --config wrangler.jsonc
+pnpm exec cf d1 migrations apply 4fdc5af5-10a0-4aca-9e5f-54db71066fbd
 ```
 
-The explicit database names select the target. Do not use old Version URLs to
+The database ID selects the target. Do not use old Version URLs to
 initialize staging, because those URLs share production bindings. See
 [Branch Previews](testing.md#branch-previews).
 

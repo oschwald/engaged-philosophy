@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
 	buildOutDir,
 	isTestAuthBuild,
-	testAuthDeployConfigGuard,
+	testAuthOutputGuard,
 } from "./scripts/test-auth-build.mjs";
 import { emdashAdminFont } from "./src/lib/emdash-admin-font.ts";
 import {
@@ -70,7 +70,7 @@ export const emdashPlugins = [
 export default defineConfig({
 	site: PUBLIC_SITE_URL,
 	output: "server",
-	// Test-auth builds go to dist-e2e/ so they never replace the deployable build.
+	// Test-auth builds go to dist-e2e/ away from the deployable output.
 	outDir: buildOutDir(),
 	adapter: cloudflare({
 		...(emdashTypesCheckState
@@ -147,9 +147,8 @@ export default defineConfig({
 					},
 			plugins: emdashPlugins,
 		}),
-		// Restores the deploy redirect at build:done, or on exit if the build ends
-		// early.
-		...(useTestAuth ? [testAuthDeployConfigGuard()] : []),
+		// Keeps test-auth output out of the directory that cf deploys.
+		...(useTestAuth ? [testAuthOutputGuard()] : []),
 	],
 	devToolbar: { enabled: false },
 });
