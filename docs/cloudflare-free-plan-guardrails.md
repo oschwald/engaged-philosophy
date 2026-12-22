@@ -145,8 +145,9 @@ upgrades. Compare D1 rows read using the usage-review procedure below.
 
 The public 404 template keeps search and navigation but omits the recent-posts
 sidebar. Missing paths must not load a post collection. They still incur CMS
-routing and layout queries. Do not cache arbitrary 404s without publication
-invalidation, because a newly published page must become visible immediately.
+routing and layout queries. EmDash caches a 404 at the edge for up to 60 seconds,
+so a newly published page can keep answering 404 for up to a minute. Do not
+cache 404s for longer without invalidating them on publication.
 The missing-page tests cover the response layout, bound query counts, and inspect
 SQL logs through body streaming to reject post-collection queries.
 The scanner policy also rejects known probes before EmDash runs.
