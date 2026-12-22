@@ -1,0 +1,30 @@
+---
+import SearchIcon from "./SearchIcon.astro";
+
+interface Props {
+	// Unique on the page, because the navigation bar has its own search form.
+	inputId: string;
+	value?: string;
+}
+
+const { inputId, value } = Astro.props;
+---
+
+<form method="get" class="d-flex" action="/">
+	<label for={inputId} class="visually-hidden">
+		Search
+	</label>
+	<div class="input-group">
+		<input
+			id={inputId}
+			class="form-control"
+			type="search"
+			name="s"
+			value={value}
+			placeholder="Search"
+		/>
+		<button class="btn btn-primary" type="submit" aria-label="Submit search">
+			<SearchIcon />
+		</button>
+	</div>
+</form>
