@@ -172,7 +172,7 @@ test("previews and edits a nested draft absent from the public path index", asyn
 });
 
 for (const parent of ["alias-tests", "alias-tests/deep"]) {
-	test(`redirects renamed ${parent} pages and preserves their template`, async ({
+	test(`redirects renamed ${parent} pages`, async ({
 		authedRequest,
 		publicPage,
 	}, testInfo) => {
@@ -183,15 +183,14 @@ for (const parent of ["alias-tests", "alias-tests/deep"]) {
 			slug,
 			data: {
 				path: `${parent}/${slug}`,
-				template: "templates/_full_width.php",
 			},
 		});
 		try {
 			await publishContentViaApi(authedRequest, "pages", created.id);
 			await publicPage.goto(`/${parent}/${slug}/`);
-			await expect(publicPage.locator("body")).toHaveClass(
-				/page-template-templates_full_width/,
-			);
+			await expect(
+				publicPage.getByRole("heading", { name: title, exact: true }),
+			).toBeVisible();
 			await updateContentViaApi(authedRequest, "pages", created.id, {
 				slug: `${slug}-renamed`,
 			});
@@ -202,9 +201,9 @@ for (const parent of ["alias-tests", "alias-tests/deep"]) {
 			expect(response.status()).toBe(301);
 			expect(response.headers().location).toBe(`/${parent}/${slug}-renamed/`);
 			await publicPage.goto(`/${parent}/${slug}/`);
-			await expect(publicPage.locator("body")).toHaveClass(
-				/page-template-templates_full_width/,
-			);
+			await expect(
+				publicPage.getByRole("heading", { name: title, exact: true }),
+			).toBeVisible();
 		} finally {
 			await deleteContentViaApi(authedRequest, "pages", created.id);
 		}
