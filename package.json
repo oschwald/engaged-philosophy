@@ -44,8 +44,8 @@
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",
-		"@astrojs/react": "^7.1.9",
-		"@astrojs/rss": "^4.0.19",
+		"@astrojs/react": "^7.1.10",
+		"@astrojs/rss": "^4.0.20",
 		"@date-fns/tz": "^1.5.0",
 		"@emdash-cms/auth": "^1.8.0",
 		"@emdash-cms/cloudflare": "^1.8.0",
