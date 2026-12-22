@@ -24,8 +24,9 @@ test("advertises the feed and shows the current year in the footer", async ({
 	await expect(
 		publicPage.locator('link[rel="alternate"][type="application/rss+xml"]'),
 	).toHaveAttribute("href", "/feed/");
+	// Workers run in UTC.
 	await expect(publicPage.locator("#page-footer")).toContainText(
-		`\u00a9 ${new Date().getFullYear()} Engaged Philosophy, all rights reserved.`,
+		`\u00a9 ${new Date().getUTCFullYear()} Engaged Philosophy, all rights reserved.`,
 	);
 });
 
