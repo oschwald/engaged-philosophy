@@ -180,10 +180,10 @@ importers:
         version: 1.5.0
       '@emdash-cms/auth':
         specifier: ^1.8.0
-        version: 1.8.0(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(kysely@0.29.9)
+        version: 1.8.0(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(kysely@0.29.10)
       '@emdash-cms/cloudflare':
         specifier: ^1.8.0
-        version: 1.8.0(e642ff58a363c0589ad0317e161ae951)
+        version: 1.8.0(fd1f0022856779de608ce887a2f7fd75)
       '@emdash-cms/plugin-audit-log':
         specifier: ^0.2.6
         version: 0.2.6(emdash@1.8.0(@astrojs/react@7.1.10(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3))
@@ -209,8 +209,8 @@ importers:
         specifier: ^6.2.18
         version: 6.2.18
       kysely:
-        specifier: ^0.29.9
-        version: 0.29.9
+        specifier: ^0.29.10
+        version: 0.29.10
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -3610,8 +3610,8 @@ packages:
     peerDependencies:
       kysely: '*'
 
-  kysely@0.29.9:
-    resolution: {integrity: sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA==}
+  kysely@0.29.10:
+    resolution: {integrity: sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA==}
     engines: {node: '>=22.0.0'}
 
   launder@1.7.2:
@@ -5944,7 +5944,7 @@ snapshots:
       - typescript
       - zod
 
-  '@emdash-cms/auth@1.8.0(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(kysely@0.29.9)':
+  '@emdash-cms/auth@1.8.0(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(kysely@0.29.10)':
     dependencies:
       '@oslojs/crypto': 1.0.1
       '@oslojs/encoding': 1.1.0
@@ -5954,7 +5954,7 @@ snapshots:
       ulidx: 2.4.1
       zod: 4.6.7
     optionalDependencies:
-      kysely: 0.29.9
+      kysely: 0.29.10
 
   '@emdash-cms/blocks@1.8.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
@@ -5972,7 +5972,7 @@ snapshots:
       - date-fns
       - zod
 
-  '@emdash-cms/cloudflare@1.8.0(e642ff58a363c0589ad0317e161ae951)':
+  '@emdash-cms/cloudflare@1.8.0(fd1f0022856779de608ce887a2f7fd75)':
     dependencies:
       '@astrojs/cloudflare': 15.0.0(@types/node@26.6.6)(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.108.2)(workerd@1.20261210.1)(yaml@2.9.1)
       '@cloudflare/ai-search-snippet': 0.0.42
@@ -5980,8 +5980,8 @@ snapshots:
       astro: 7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1)
       emdash: 1.8.0(@astrojs/react@7.1.10(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3)
       jose: 6.2.18
-      kysely: 0.29.9
-      kysely-d1: 0.4.0(kysely@0.29.9)
+      kysely: 0.29.10
+      kysely-d1: 0.4.0(kysely@0.29.10)
       ulidx: 2.4.1
     optionalDependencies:
       '@cloudflare/kumo': 2.19.0(@date-fns/tz@1.5.0)(@phosphor-icons/react@2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(date-fns@4.4.0)(echarts@6.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -6488,10 +6488,10 @@ snapshots:
       - utf-8-validate
     optional: true
 
-  '@libsql/kysely-libsql@0.4.1(kysely@0.29.9)':
+  '@libsql/kysely-libsql@0.4.1(kysely@0.29.10)':
     dependencies:
       '@libsql/client': 0.8.1
-      kysely: 0.29.9
+      kysely: 0.29.10
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -8012,7 +8012,7 @@ snapshots:
       '@atcute/lexicons': 2.1.1
       '@atcute/multibase': 1.2.5
       '@emdash-cms/admin': 1.8.0(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@emdash-cms/auth': 1.8.0(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(kysely@0.29.9)
+      '@emdash-cms/auth': 1.8.0(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(kysely@0.29.10)
       '@emdash-cms/blocks': 1.8.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@emdash-cms/gutenberg-to-portable-text': 1.8.0
       '@emdash-cms/internal-utils': 0.1.0
@@ -8058,7 +8058,7 @@ snapshots:
       jose: 6.2.18
       jpeg-js: 0.4.4
       jsonc-parser: 3.3.1
-      kysely: 0.29.9
+      kysely: 0.29.10
       lib0: 0.2.120
       lowlight: 3.3.0
       marked: 17.0.6
@@ -8078,7 +8078,7 @@ snapshots:
       yjs: 13.6.33
       zod: 4.6.7
     optionalDependencies:
-      '@libsql/kysely-libsql': 0.4.1(kysely@0.29.9)
+      '@libsql/kysely-libsql': 0.4.1(kysely@0.29.10)
       pg: 8.23.1
     transitivePeerDependencies:
       - '@atcute/cbor'
@@ -8658,11 +8658,11 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  kysely-d1@0.4.0(kysely@0.29.9):
+  kysely-d1@0.4.0(kysely@0.29.10):
     dependencies:
-      kysely: 0.29.9
+      kysely: 0.29.10
 
-  kysely@0.29.9: {}
+  kysely@0.29.10: {}
 
   launder@1.7.2:
     dependencies:
