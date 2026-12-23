@@ -183,7 +183,7 @@ importers:
         version: 1.8.0(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(kysely@0.29.9)
       '@emdash-cms/cloudflare':
         specifier: ^1.8.0
-        version: 1.8.0(e642ff58a363c0589ad0317e161ae951)
+        version: 1.8.0(e8f280e8a7a9628dea44e9fdd40950ba)
       '@emdash-cms/plugin-audit-log':
         specifier: ^0.2.6
         version: 0.2.6(emdash@1.8.0(@astrojs/react@7.1.10(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3))
@@ -228,8 +228,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(@types/node@26.6.6)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(workerd@1.20261210.1)
       '@cloudflare/workers-types':
-        specifier: ^5.20261216.1
-        version: 5.20261216.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -825,6 +825,9 @@ packages:
 
   '@cloudflare/workers-types@5.20261216.1':
     resolution: {integrity: sha512-/mL94z0tfDmCqzcRegW8hJ/O8R8qMXXcTISmmmbWWVg7+t3m9O7s4h9o+NeIES5ZQH1i7C/rx6jg4Z4W5AgATw==}
+
+  '@cloudflare/workers-types@5.20261217.1':
+    resolution: {integrity: sha512-0Mav2trcrOoKasQhMZ23WjvmwMMRGfM2obbKsn24dWEq6i/75pZHy/4qNLkqrPQZjNG1N02o3zZokwbw74Zdqg==}
 
   '@cloudflare/workers-utils@0.66.0':
     resolution: {integrity: sha512-2klezv/NMCoPS1wwHNhBFigKkp/ChoYrUIYZZrcZl4nvfTYIBmlkzTWuCeKYjgpdhJ9+Rc9S93Zk1ikqN2BRwg==}
@@ -5704,6 +5707,8 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261216.1': {}
 
+  '@cloudflare/workers-types@5.20261217.1': {}
+
   '@cloudflare/workers-utils@0.66.0(vitest@5.1.2(@types/node@26.6.6)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1)))':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
@@ -5972,11 +5977,11 @@ snapshots:
       - date-fns
       - zod
 
-  '@emdash-cms/cloudflare@1.8.0(e642ff58a363c0589ad0317e161ae951)':
+  '@emdash-cms/cloudflare@1.8.0(e8f280e8a7a9628dea44e9fdd40950ba)':
     dependencies:
       '@astrojs/cloudflare': 15.0.0(@types/node@26.6.6)(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.108.2)(workerd@1.20261210.1)(yaml@2.9.1)
       '@cloudflare/ai-search-snippet': 0.0.42
-      '@cloudflare/workers-types': 5.20261216.1
+      '@cloudflare/workers-types': 5.20261217.1
       astro: 7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1)
       emdash: 1.8.0(@astrojs/react@7.1.10(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.108.2)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3)
       jose: 6.2.18
