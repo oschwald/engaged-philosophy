@@ -72,7 +72,7 @@
 		"@typescript-eslint/parser": "^8.76.0",
 		"cf": "^1.2.0",
 		"eslint": "^10.15.0",
-		"eslint-plugin-astro": "^3.2.1",
+		"eslint-plugin-astro": "^3.2.3",
 		"prettier": "^3.10.1",
 		"prettier-plugin-astro": "^1.1.2",
 		"stylelint": "^18.2.0",
