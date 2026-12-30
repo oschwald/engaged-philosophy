@@ -479,6 +479,11 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
   `<iframe>` and `<textarea>` as text, as browsers do. The override stops
   applying when EmDash asks for `htmlparser2` 11 or later, which needs
   `domutils` 4; remove it then.
+- The `svgo` overrides move `css-what` to 8 and `css-select` to 7. SVGO 4.1 asks
+  for `css-what` 7, which is unpatched, and for `css-select` 6, which needs
+  `domutils` 3. Astro loads SVGO only for its optional SVG optimizer, which this
+  site does not configure. Check optimizer output before enabling it, and remove
+  the overrides when SVGO accepts the patched versions.
 - Media uploads retain EmDash's safer default allowlist, which accepts AVIF and
   other raster image formats but not SVG. Site-owned SVG icons remain versioned
   static assets.
