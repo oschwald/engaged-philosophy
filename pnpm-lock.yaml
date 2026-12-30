@@ -173,7 +173,7 @@ importers:
     dependencies:
       '@astrojs/cloudflare':
         specifier: ^15.0.0
-        version: 15.0.0(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.109.0)(workerd@1.20261210.1)(yaml@2.9.1)
+        version: 15.0.0(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.109.0)(workerd@1.20261216.1)(yaml@2.9.1)
       '@astrojs/react':
         specifier: ^7.1.11
         version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
@@ -188,7 +188,7 @@ importers:
         version: 1.8.0(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(kysely@0.29.10)
       '@emdash-cms/cloudflare':
         specifier: ^1.8.0
-        version: 1.8.0(038e0fd24ebeadd34c7f58eca6ba37d3)
+        version: 1.8.0(8da8deea8ae9bf419afbdad47e0093f1)
       '@emdash-cms/plugin-audit-log':
         specifier: ^0.2.6
         version: 0.2.6(emdash@1.8.0(@astrojs/react@7.1.11(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)))(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@atcute/cid@2.5.0)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.1)(typescript@6.0.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3))
@@ -231,7 +231,7 @@ importers:
         version: 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.10.1))(prettier@3.10.1)(typescript@6.0.3)
       '@cloudflare/vite-plugin':
         specifier: ^2.2.0
-        version: 2.2.0(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(workerd@1.20261210.1)
+        version: 2.2.0(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
@@ -248,8 +248,8 @@ importers:
         specifier: ^8.77.0
         version: 8.77.0(eslint@10.15.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       cf:
-        specifier: ^1.2.0
-        version: 1.2.0(@types/node@26.6.12)
+        specifier: ^1.4.0
+        version: 1.4.0(@types/node@26.6.12)
       eslint:
         specifier: ^10.15.0
         version: 10.15.0(supports-color@10.2.2)
@@ -2815,8 +2815,8 @@ packages:
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
 
-  cf@1.2.0:
-    resolution: {integrity: sha512-9/FlEmSS5seV1udpDOh5kqBEZaHpqfRWFFbIGTB/jVpExG5EkvrMHS8kgzooarF//NBndvDmuZISMM5CFmm3iQ==}
+  cf@1.4.0:
+    resolution: {integrity: sha512-GTnhtXyZ8DxHu0Gm7Y1sR+Aqu40M8v1ywq1S6VYVAwMq4lx2+Sjqa7r/y89W63IOspZ25RwDqnE0j2/rv0Shxg==}
     engines: {node: '>=22.19.0'}
     hasBin: true
 
@@ -5149,11 +5149,11 @@ snapshots:
       - prettier
       - prettier-plugin-astro
 
-  '@astrojs/cloudflare@15.0.0(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.109.0)(workerd@1.20261210.1)(yaml@2.9.1)':
+  '@astrojs/cloudflare@15.0.0(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.109.0)(workerd@1.20261216.1)(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
       '@astrojs/underscore-redirects': 1.0.5
-      '@cloudflare/vite-plugin': 2.2.0(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(workerd@1.20261210.1)
+      '@cloudflare/vite-plugin': 2.2.0(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(workerd@1.20261216.1)
       astro: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)
       piccolore: 0.1.3
       prismjs: 1.30.0
@@ -5663,13 +5663,20 @@ snapshots:
       unenv: 2.0.0-rc.24
     optionalDependencies:
       workerd: 1.20261210.1
+    optional: true
 
-  '@cloudflare/vite-plugin@2.2.0(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(workerd@1.20261210.1)':
+  '@cloudflare/unenv-preset@2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261216.1)':
+    dependencies:
+      unenv: 2.0.0-rc.24
+    optionalDependencies:
+      workerd: 1.20261216.1
+
+  '@cloudflare/vite-plugin@2.2.0(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(workerd@1.20261216.1)':
     dependencies:
       '@cloudflare/build-output-utils': 1.0.4
       '@cloudflare/config': 1.3.0
       '@cloudflare/runtime-types': 1.0.6(@types/node@26.6.12)
-      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261210.1)
+      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261216.1)
       miniflare: 5.20261216.0(@types/node@26.6.12)
       unenv: 2.0.0-rc.24
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)
@@ -5711,7 +5718,8 @@ snapshots:
   '@cloudflare/workerd-windows-64@1.20261216.1':
     optional: true
 
-  '@cloudflare/workers-types@5.20261210.1': {}
+  '@cloudflare/workers-types@5.20261210.1':
+    optional: true
 
   '@cloudflare/workers-types@5.20261216.1': {}
 
@@ -5987,9 +5995,9 @@ snapshots:
       - date-fns
       - zod
 
-  '@emdash-cms/cloudflare@1.8.0(038e0fd24ebeadd34c7f58eca6ba37d3)':
+  '@emdash-cms/cloudflare@1.8.0(8da8deea8ae9bf419afbdad47e0093f1)':
     dependencies:
-      '@astrojs/cloudflare': 15.0.0(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.109.0)(workerd@1.20261210.1)(yaml@2.9.1)
+      '@astrojs/cloudflare': 15.0.0(@types/node@26.6.12)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(esbuild@0.28.2)(sass@1.109.0)(workerd@1.20261216.1)(yaml@2.9.1)
       '@cloudflare/ai-search-snippet': 0.0.42
       '@cloudflare/workers-types': 5.20261217.1
       astro: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)
@@ -7770,12 +7778,12 @@ snapshots:
 
   ccount@2.0.1: {}
 
-  cf@1.2.0(@types/node@26.6.12):
+  cf@1.4.0(@types/node@26.6.12):
     dependencies:
       '@cloudflare/build-output-utils': 1.0.4
       '@cloudflare/config': 1.3.0
       '@cloudflare/runtime-types': 1.0.6(@types/node@26.6.12)
-      miniflare: 5.20261210.1(@types/node@26.6.12)
+      miniflare: 5.20261216.0(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@types/node'
       - bufferutil
@@ -8828,6 +8836,7 @@ snapshots:
       - '@types/node'
       - bufferutil
       - utf-8-validate
+    optional: true
 
   miniflare@5.20261216.0(@types/node@26.6.12):
     dependencies:
@@ -9994,6 +10003,7 @@ snapshots:
       '@cloudflare/workerd-linux-64': 1.20261210.1
       '@cloudflare/workerd-linux-arm64': 1.20261210.1
       '@cloudflare/workerd-windows-64': 1.20261210.1
+    optional: true
 
   workerd@1.20261216.1:
     optionalDependencies:
