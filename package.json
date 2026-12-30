@@ -70,7 +70,7 @@
 		"@types/node": "^26.6.12",
 		"@typescript-eslint/eslint-plugin": "^8.77.0",
 		"@typescript-eslint/parser": "^8.77.0",
-		"cf": "^1.2.0",
+		"cf": "^1.4.0",
 		"eslint": "^10.15.0",
 		"eslint-plugin-astro": "^3.2.3",
 		"prettier": "^3.10.1",
