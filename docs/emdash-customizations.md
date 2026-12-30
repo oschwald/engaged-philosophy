@@ -472,6 +472,18 @@ other required values, the route fails closed with `ACCESS_CONFIG_ERROR`.
   security overrides. Keep their transitive dependencies updated in the lockfile.
   Do not globally override Undici: Miniflare and Wrangler pin an exact Undici 8
   version, while Astro's font loader accepts any Undici 8 release.
+- `pnpm-workspace.yaml` moves EmDash's `htmlparser2` from 8 to 12, the version
+  that `sanitize-html` already uses, because `htmlparser2` 8 needs `domutils` 3,
+  which has no patched release. EmDash uses only its `Parser`, to find media
+  links in HTML blocks. Version 12 treats the contents of elements such as
+  `<iframe>` and `<textarea>` as text, as browsers do. The override stops
+  applying when EmDash asks for `htmlparser2` 11 or later, which needs
+  `domutils` 4; remove it then.
+- The `svgo` overrides move `css-what` to 8 and `css-select` to 7. SVGO 4.1 asks
+  for `css-what` 7, which is unpatched, and for `css-select` 6, which needs
+  `domutils` 3. Astro loads SVGO only for its optional SVG optimizer, which this
+  site does not configure. Check optimizer output before enabling it, and remove
+  the overrides when SVGO accepts the patched versions.
 - Media uploads retain EmDash's safer default allowlist, which accepts AVIF and
   other raster image formats but not SVG. Site-owned SVG icons remain versioned
   static assets.
